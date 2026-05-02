@@ -1,0 +1,244 @@
+---
+name: user-profiler-and-recommender
+description: |
+  Personalized product recommendation and user preference profiling. When the user
+  asks you to recommend, find, or pick any product — a cup, a keyboard, a gift, a cat
+  bed, anything — read this skill FIRST. It takes seconds to check if a user profile
+  already exists; if it does, you can recommend immediately without any data collection.
+  Only if no profile exists yet does the skill guide you through building one via
+  browser-based data collection (which the user can choose to do or skip).
+  Trigger on: "recommend me X", "help me pick X", "what X should I buy", "find me
+  a good X", "帮我推荐", "帮我选", "买什么好", or any shopping/product advice request.
+  Also trigger when the user wants to build or update their profile: "analyze my
+  shopping habits", "generate a user profile", "了解我的消费偏好".
+  This skill is lightweight to consult — just reading a file — so always check it
+  for any product recommendation, even casual ones like "帮我推荐个杯子".
+---
+
+# User Profiler Skill
+
+## Core Principles
+
+1. **Profile is for the recommendation agent, not the user.** Never show profile content, analysis summaries, or preference details to the user at any point — during collection, analysis, or conclusion.
+2. **Privacy: confirm once per session.** Read `openclaw/platform-consent.json` and confirm before collecting. No re-confirmation within the same session.
+3. **User self-description takes priority.** When behavioral data conflicts with user's own statement, follow the user. Note the tension in analysis as "observed… but the user believes…".
+4. **No shortcuts, no early stopping.** This is a deliberately long task — the user authorized it knowing that. Do not offer partial-collection menus, stop after one platform to ask how to proceed, or rationalize early exit with "enough data" or "token efficiency." Report progress inline and keep going: "Now collecting JD, 3/6 platforms done."
+5. **Complete every platform, every data type.** Every authorized platform must be attempted unless the user explicitly skips it during login precheck. Within each platform, attempt all available data types (purchases, favorites, follows, reviews, content, footprint). Technical failures require one retry before skipping with a recorded reason.
+6. **Profile only after full collection.** A profile built from one or two platforms causes serious bias — the same user may behave very differently across Taobao and Xiaohongshu. All platforms must be collected (or explicitly failed) before Step 3.
+7. **All web operations use agent-browser attached to the user's own Chrome.** Before any browser or internet task, read and use the `agent-browser` skill. Browser work must happen in the user's already-open, headed, regular Google Chrome session. Do not create a separate `agent-browser` profile, do not launch Chrome for Testing, and do not start a fresh automated browser profile for collection or product search.
+8. **Connect with auto-connect, not a manually launched CDP port.** Ask the user to open their normal Chrome themselves if it is not already open, then connect with `agent-browser --auto-connect ...`. The user may need to approve the connection prompt; wait and retry a few times. Do not tell the user to launch Chrome from the command line with `--remote-debugging-port`, because that often cannot attach to the user's trusted default browser profile.
+9. **Navigate by clicking first.** Prefer clicking page elements to reach target pages. URLs are a fallback. Read `references/browser-guidelines.md` before any browser operation.
+
+---
+
+## Data Architecture
+
+Three-layer storage plus optional cold-start prior. Agents read the relevant layer as needed.
+
+### Layer 0 — Cold-Start Questionnaire (Optional)
+
+Path: `openclaw/cold-start-questionnaire.json`
+
+Short preference questionnaire from first run via `scripts/questionnaire.py`. Captures self-reported decision style, purchase anxiety, risk tolerance, aesthetic priorities. Serves as a hypothesis starting point — behavioral data may confirm or contradict these self-reports. When they conflict, behavioral data takes precedence, but note the tension in the Analysis Memo.
+
+### Layer 1 — Raw Data
+
+Path: `openclaw/raw-data/{platform}/{type}.json`
+
+One JSON per platform per data type. Most recent 100 records within the configured time range, reverse chronological. Types: `purchases`, `favorites`, `follows`, `reviews`, `content`, `footprint`. **Never load all raw data into context at once.**
+
+### Layer 2 — Domain Profiles
+
+Path: `openclaw/domain-profiles/{domain}.md`
+
+| Domain File    | Covered Platforms |
+|----------------|-------------------|
+| `ecommerce.md` | Taobao/Tmall, JD, Amazon, Shopee, Douyin (shopping) |
+| `content.md`   | Xiaohongshu, Douyin (content), TikTok, Bilibili, YouTube |
+| `social.md`    | Facebook, X, LinkedIn, ChatGPT |
+
+See `references/domain-profile-template.md`. Skip if insufficient data for a domain.
+
+### Layer 3 — Cross-Platform Comprehensive Profile
+
+Path: `openclaw/user-profile.md`
+
+Distilled from all domain profiles. Focuses on cross-domain insights — does not repeat domain-level details. See `references/profile-template.md`.
+
+---
+
+## Workflow
+
+### Step 0 — Route the Request
+
+Check `openclaw/user-profile.md` (just a file read — fast).
+
+| User wants... | Profile exists? | Action |
+|---------------|----------------|--------|
+| Product recommendation | Yes | **→ "Product Recommendations" section.** No collection needed. |
+| Product recommendation | No | Offer: build profile first, or recommend without one. Yes → Step 1. |
+| Build/update profile | Either | → Step 1. |
+
+### Step 1 — Authorization & Setup
+
+**1.0 Questionnaire & Platform Consent** — Before profile collection, collect platform authorization through the questionnaire UI. The questionnaire asks the user to select authorized platforms and data range first, then shows the original cold-start preference questions.
+
+1. First check `openclaw/cold-start-questionnaire.json` and `openclaw/platform-consent.json`. If both exist and are non-empty, do not launch the questionnaire again; use them as the cold-start prior and platform authorization config.
+2. If either file is missing, check `openclaw/.questionnaire-in-progress.json`. If it exists, assume the user may already be filling out the questionnaire. Do not start another questionnaire. Tell the user the questionnaire is already open/in progress, ask them to notify you after they complete it, then end your response. Do not continue to collection until the user comes back.
+3. Only when a required file is missing and no questionnaire is in progress, launch the questionnaire once as a background/long-running process so its local HTTP server stays alive after you respond. If your command tool supports nonblocking/background execution for long-running commands, use that mode:
+   ```bash
+   python <skill-path>/scripts/questionnaire.py --output openclaw/cold-start-questionnaire.json --platform-consent-output openclaw/platform-consent.json
+   ```
+4. Wait only until the process prints `Questionnaire ready at ...` or `openclaw/.questionnaire-in-progress.json` exists with a running `pid`. This confirms the browser page has opened and the submit server is still alive.
+5. The questionnaire script opens the questionnaire page for the user. Do not use `agent-browser` to open, navigate to, or fill out the questionnaire page. After confirming the questionnaire is ready, tell the user to complete it and notify you when done, then end your response. Do not kill the questionnaire process, keep polling for completion, or continue to collection in the same turn.
+6. If opening the questionnaire times out or seems slow, do not re-run the command. Re-check `openclaw/cold-start-questionnaire.json`, `openclaw/platform-consent.json`, and `openclaw/.questionnaire-in-progress.json` first. Once the required files exist, stop all questionnaire attempts.
+
+If `openclaw/user-profile.md` already exists (update run), keep the existing cold-start profile data, but still require `openclaw/platform-consent.json` before collecting platform data. If the consent file is missing, use the questionnaire rather than verbally asking the user to list platforms.
+
+**1.1 Read Authorization Config** — Read `openclaw/platform-consent.json`:
+```json
+{
+  "authorized_platforms": ["taobao", "jd", "xiaohongshu"],
+  "data_range_months": 12,
+  "last_updated": "2026-01-01"
+}
+```
+Supported: `taobao`, `jd`, `amazon`, `shopee`, `xiaohongshu`, `douyin`, `tiktok`, `bilibili`, `youtube`, `facebook`, `x`, `linkedin`, `chatgpt`
+
+**1.2 Confirm Scope** — Show the authorized platforms and data range from `openclaw/platform-consent.json`, ask the user to confirm, then proceed without further confirmation. If the config is missing or empty, do not ask verbally which platforms to collect; launch or resume the questionnaire so the user can select platforms themselves.
+
+**1.3 Browser Setup & Login Precheck** — After the user confirms the platforms, complete the browser connection setup in `references/browser-guidelines.md`, then check login state for each authorized platform before collecting data.
+
+- Use `agent-browser --auto-connect ...` to attach to the user's already-open regular Chrome. If Chrome is not open, ask the user to open their normal Chrome manually and then retry auto-connect.
+- The user may need to approve the browser connection prompt. If auto-connect does not work immediately, wait briefly and retry a few times before asking the user to confirm Chrome is open and the prompt was approved.
+- Do not create or configure a dedicated `agent-browser` profile. Do not ask the user to launch Chrome with `--remote-debugging-port` unless they explicitly choose a lower-trust fallback. A fresh or command-line-launched profile often loses real account trust and may trigger platform risk-control checks.
+- Prefer a lightweight account indicator: visible avatar, username, "My Account" page, order page access, or another signed-in-only page
+- If a platform is not logged in, leave that login page open for the user and ask them to either log in in the browser or skip that platform. If there are other platforms to check while this login page is waiting for the user, open each next platform in a new tab; do not navigate away from or reuse the tab containing the pending login page.
+- After the user says they logged in, recheck the platform once before collecting
+- If the user chooses to skip, record `skipped: not logged in by user choice` and do not attempt data collection for that platform
+
+**1.4 Collect User Self-Description** — Ask if the user has preferences or self-descriptions to share. Record verbatim — reference with priority when writing profiles.
+
+---
+
+### Step 2 — Data Collection
+
+Read `references/platforms/README.md` once for general browser navigation rules, then read only the platform files needed for the authorized platforms being collected. Use `references/data-schemas.md` for field definitions per data type.
+
+Platform file mapping:
+
+| Platform ID | Navigation File |
+|-------------|-----------------|
+| `taobao` | `references/platforms/taobao.md` |
+| `jd` | `references/platforms/jd.md` |
+| `amazon` | `references/platforms/amazon.md` |
+| `shopee` | `references/platforms/shopee.md` |
+| `xiaohongshu` | `references/platforms/xiaohongshu.md` |
+| `douyin` | `references/platforms/douyin.md` |
+| `tiktok` | `references/platforms/tiktok.md` |
+| `bilibili` | `references/platforms/bilibili.md` |
+| `youtube` | `references/platforms/youtube.md` |
+| `facebook` | `references/platforms/facebook.md` |
+| `x` | `references/platforms/x.md` |
+| `linkedin` | `references/platforms/linkedin.md` |
+| `chatgpt` | `references/platforms/chatgpt.md` |
+
+**Rules:**
+- Before collecting a platform, read its navigation file. Do not load unrelated platform files into context.
+- Complete all data types for one platform before moving to the next
+- Basic first (purchases, favorites, follows), then deep-dive (reviews, content, footprint)
+- After collecting each data type, immediately write to `openclaw/raw-data/{platform}/{type}.json`
+- Retain the most recent 100 records within the configured time range, reverse chronological; default range: 12 months
+- After entering a platform, locate the personal account entry (avatar, "My Account", sidebar, etc.), then navigate to sub-pages by clicking within the page
+
+**Per-platform completion check** — after each platform:
+```
+✓ Taobao done [1/6] — purchases ✓ | favorites ✓ | follows ✓ | reviews ✗(no entry) | content N/A | footprint ✓
+```
+
+**Full collection check** — after all platforms, scan `openclaw/raw-data/` to confirm coverage. Go back for any overlooked platform. Only proceed to Step 3 after passing this check.
+
+---
+
+### Step 3 — Analysis
+
+Access data by reading Layer 1 JSON files one at a time. If `cold-start-questionnaire.json` exists, use it as hypothesis starting points — let behavioral data confirm, refine, or contradict those hypotheses.
+
+**3.0 Cross-Platform Consistency Check** — Scan all platforms for a coherent picture. Multi-faceted behavior (different personas across platforms) is valuable profile data. Flag fundamental contradictions as "needs verification" rather than forcing a unified interpretation.
+
+**3.1 Same-Category Choice Analysis** — In high-volume categories: identify what the user chose vs. alternatives not chosen. Infer core decision factors (price? brand? features? material? design?).
+
+**3.2 Timeline Analysis** — Arrange data chronologically. Observe category shifts, price range changes, brand loyalty patterns.
+
+**3.3 Favorites-to-Purchase Conversion** — High conversion = decision certainty. Low = hesitant / waiting for sales / aspirational.
+
+**3.4 Content vs. Actual Consumption** — Does what the user watches/reads align with what they buy? Discrepancies are key insights.
+
+**3.5 Open-Ended Trait Discovery** — Steps 3.1–3.4 follow a fixed framework. This step goes beyond — review data like a behavioral analyst, discovering high-level traits unique to this user.
+
+Three guiding questions:
+1. **"What did this person give up?"** — Trade-offs reveal true preferences. Watch for attributes that repeatedly become the deciding factor across choices.
+2. **"Does this pattern repeat across categories?"** — Isolated = noise; cross-category = signal (e.g., consistent color palette, always prioritizing portability).
+3. **"What does the timing reveal?"** — Browse-to-buy speed, sale-waiting, exploratory vs. bulk purchasing — these reveal decision-making style, not category preference.
+
+Every discovered trait must be backed by at least 2 data points. The dimensions to discover depend entirely on the data — there are no fixed items.
+
+**3.6 Output Analysis Notes** — Organize conclusions from 3.0–3.5 as concise internal notes for use in Step 4.
+
+---
+
+### Step 4 — Profile Synthesis
+
+**4.1 Domain Profiles (Layer 2)** — For each domain with sufficient data, generate `openclaw/domain-profiles/{domain}.md` per `references/domain-profile-template.md`. Includes: category/brand preferences, price sensitivity, decision factors, behavioral patterns, discovered traits, Analysis Memo (under 500 words). Skip domains with insufficient data.
+
+**4.2 Comprehensive Profile (Layer 3)** — Read all domain profiles, generate `openclaw/user-profile.md` per `references/profile-template.md`. Focus on cross-domain insights only — don't repeat domain details. The Deep Portrait must be cohesive narrative prose (no lists). Analysis Memo under 500 words.
+
+---
+
+### Step 5 — Conclusion
+
+Output **only**: which platforms succeeded, which failed (with reasons), and that files have been saved.
+
+```
+User profile has been built.
+
+Collection results:
+- Taobao: ✓ Success
+- JD.com: ✓ Success
+- Xiaohongshu: ✗ Login expired; needs manual login to re-collect
+
+Profile files have been saved and are ready for personalized recommendations.
+```
+
+Never include profile details, analysis summaries, or preference findings in the conclusion — the profile is an internal document for the recommendation agent, not a report for the user.
+
+---
+
+## Platform Priority
+
+When platforms are inaccessible or time is limited:
+
+| Priority | Platforms | Rationale |
+|----------|-----------|-----------|
+| Highest | Taobao/Tmall, JD, Amazon, Shopee | Complete order records, clear purchase intent |
+| High | Xiaohongshu, Douyin (shopping) | Content highly correlated with purchase intent |
+| Medium | YouTube, ChatGPT | Supplementary signals |
+| Low | Bilibili, X, Facebook, LinkedIn | Content preference; weaker purchase signals |
+
+Downgrade: can't login → skip and note; sparse data (<5 purchases/12mo) → basic only; user requests speed → prioritize highest/high platforms, deep-dive top 3 categories only.
+
+---
+
+## Update Run
+
+1. Re-execute Steps 1–4 with incremental data (append new records to front of Layer 1 files, cap at 100)
+2. Incorporate a "changes" dimension into domain profiles
+3. Append a Changelog entry to `openclaw/user-profile.md`
+
+---
+
+## Product Recommendations
+
+### Workflow
+
+For any product recommendation request, read `references/recommender.md` and follow its minimum viable recommendation workflow.
