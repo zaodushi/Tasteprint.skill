@@ -30,6 +30,22 @@ Correct sequence for each tab:
 4. On the personal profile, switch content by clicking the visible tabs: `笔记`, `收藏`, `点赞`. Use normal `agent-browser click` first; if it fails, use JavaScript text-matching click. Do **not** switch tabs by manually opening `?tab=fav` or `?tab=liked` URLs - repeated direct tab URL navigation can trigger Xiaohongshu CAPTCHA/risk checks.
 5. After each tab click, wait 3-5 seconds, re-fetch the accessibility snapshot, then scroll down repeatedly to trigger the virtual list before deciding what content exists. Initial visible content may still show the previous tab until the SPA finishes rendering and the list loads.
 
+## Critical Pitfall: Note Detail Risk Control
+
+Xiaohongshu note cards can expose multiple links for the same visible note. Some DOM anchors are bare note URLs such as `/explore/{note_id}`; the visible cover/title anchors include an `xsec_token` and are updated by Xiaohongshu's client when clicked. Opening or constructing a bare note URL can redirect to a 404/security page with error code `300031` and the message `当前笔记暂时无法浏览`.
+
+Safe rule: open notes by clicking the visible card cover image or visible title inside the already-rendered Xiaohongshu page. Do not manually construct note URLs from note IDs. Do not use `agent-browser open` on a bare `/explore/{note_id}` URL extracted from the DOM.
+
+When extracting note links for later use:
+
+1. Prefer the exact `href` from a visible cover/title anchor, not the first or outer anchor inside a card.
+2. Require the URL to contain `xsec_token=` before treating it as a reusable note URL.
+3. Treat empty-text anchors and bare `/explore/{note_id}` links as unsafe navigation targets.
+4. If the task is to read the note now, click the visible card element instead of opening the href.
+5. If the 404/security page appears, stop retrying that note, go back to the feed/search page, and continue with another visible card. Do not refresh repeatedly or try to bypass the check.
+
+Useful visible-entry selectors, if a selector is needed after a fresh snapshot: `a.cover`, `a.title`, or a specific accessible title link from the snapshot. Prefer `agent-browser click` on the visible title/cover over JavaScript navigation.
+
 ## Tab Collection Rules
 
 - Collect `笔记`, `收藏`, and `点赞` separately. Treat them as separate content sources even though they live on the same profile page. Never skip a tab based on text observed while another tab is active.

@@ -22,6 +22,8 @@ Use this workflow for product recommendation requests after routing from `SKILL.
 8. **Rank by judgment**: rank candidates according to profile fit, price-value fit, evidence quality, risk control, and availability. Let the agent decide; do not use a script unless the user asks.
 9. **Return 3-5 recommendations**: fewer is acceptable if only a few products genuinely fit. Include concerns and trade-offs.
 
+When using Xiaohongshu as a research source, read `references/platforms/xiaohongshu.md` first and follow its note-opening rules. Open notes by clicking visible cover/title elements from the rendered feed or search results; do not construct or open bare note URLs.
+
 ## Candidate Format
 
 Use this structure while collecting and comparing products:
