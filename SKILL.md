@@ -191,7 +191,7 @@ Every discovered trait must be backed by at least 2 data points. The dimensions 
 
 **4.1 Domain Profiles (Layer 2)** — For each domain with sufficient data, generate `openclaw/domain-profiles/{domain}.md` per `references/domain-profile-template.md`. Includes: category/brand preferences, price sensitivity, decision factors, behavioral patterns, discovered traits, Analysis Memo (under 500 words). Skip domains with insufficient data.
 
-**4.2 Comprehensive Profile (Layer 3)** — Read all domain profiles, generate `openclaw/user-profile.md` per `references/profile-template.md`. Focus on cross-domain insights only — don't repeat domain details. The Deep Portrait must be cohesive narrative prose (no lists). Analysis Memo under 500 words.
+**4.2 Recommendation Profile (Layer 3)** — Read all domain profiles, generate `openclaw/user-profile.md` per `references/profile-template.md`. Preserve basic information such as age range, gender, location/shopping context, work/lifestyle context, primary platforms, price sensitivity, risk tolerance, novelty tolerance, and aesthetic/style signals when evidence exists. Write the profile for recommendation use: ranking priorities, trade-off rules, decision patterns, search modifiers, filters, evidence preferences, duplication avoidance, explanation rules, and open questions. Do not include a long Deep Portrait. Mark inferred decision rules and keywords with evidence and confidence; do not force-fill keyword fields without support.
 
 ---
 

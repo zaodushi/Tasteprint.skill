@@ -1,71 +1,258 @@
-# User Comprehensive Profile (Layer 3)
+# User Recommendation Profile (Layer 3)
 
 > Generated at: {{datetime}}
 > Covered domains: {{domains}} (detailed domain profiles in `openclaw/domain-profiles/`)
 > Data time range: {{date_range}}
 
+This file is the top-level profile for product recommendation agents. Preserve basic user information, but write every recommendation-relevant inference as an actionable rule with evidence and confidence. Do not include a long "Deep Portrait" narrative.
+
 ---
 
-## 1. Structured Profile
+## Writing Rules
 
-- **Age range**: {{age_range}} (inferred / user self-described)
-- **Gender**: {{gender}} (inferred / user self-described)
-- **Primary consumption categories (cross-platform top)**: {{top_categories}}
-- **Brand preferences (cross-domain common)**: {{brand_preferences}}
+1. **Keep basic information complete when evidence exists.** Include age range, gender, location/shopping context, work/lifestyle context, primary platforms, price sensitivity, risk tolerance, novelty tolerance, and aesthetic/style signals when supported.
+2. **Separate facts, self-description, and inferred patterns.** User self-description has priority. Behavioral inference can refine or challenge it, but must not overwrite it silently.
+3. **Use confidence labels.** For any discovered decision rule, keyword preference, aversion, or filter, mark `high`, `medium`, `low`, or `possible`. Avoid strong language unless evidence is strong.
+4. **Evidence must be explicit.** Every important decision pattern must cite concise evidence from domain profiles, raw data summaries, questionnaire answers, or user self-description.
+5. **Do not overfit keywords.** List keyword modifiers and caution terms only when useful. If evidence is insufficient for a field, write `Insufficient evidence` or omit the item. Never force-fill keyword lists.
+6. **Prefer recommendation actions over personality prose.** Translate insights into search modifiers, ranking priorities, hard filters, soft caution signals, and explanation rules.
+7. **Keep uncertainty visible.** If evidence suggests but does not prove a preference or dislike, phrase it as a possible tendency and explain what would confirm it.
+8. **Avoid unsupported demographic stereotypes.** Age, gender, job, and location may inform context, but do not infer product preferences from demographics alone.
+
+---
+
+## 1. Basic Information
+
+- **Age range**: {{age_range}}  
+  Evidence: {{age_evidence}}
+- **Gender**: {{gender}}  
+  Evidence: {{gender_evidence}}
+- **Location / shopping context**: {{location_or_market_context}}  
+  Evidence: {{location_evidence}}
+- **Work / lifestyle context**: {{work_lifestyle_context}}  
+  Evidence: {{work_lifestyle_evidence}}
+- **Primary consumption categories**: {{top_categories}}
+- **Primary shopping platforms**: {{shopping_platforms}}
+- **Primary research/content platforms**: {{research_platforms}}
 - **Preferred purchasing channels**: {{channel_preferences}}
+- **Price sensitivity**: {{price_sensitivity}}  
+  Evidence: {{price_evidence}}
+- **Risk tolerance**: {{risk_tolerance}}  
+  Evidence: {{risk_evidence}}
+- **Novelty tolerance**: {{novelty_tolerance}}  
+  Evidence: {{novelty_evidence}}
+- **Aesthetic / style signals**: {{aesthetic_style_signals}}  
+  Evidence and confidence: {{aesthetic_evidence}}
 - **Active hours**: {{active_hours}} (if observable)
-- **Comprehensive recommendation strategy**: {{recommendation_strategy}}
 
 > **User self-description excerpt**: {{user_self_description}}
-> **Cold-start questionnaire summary** (if available): {{questionnaire_summary — e.g., "Quality-driven, thorough researcher, willing to pay premium in key categories, prefers waiting for proven products over early adoption. Q7: 'likes Japanese minimalist brands, dislikes flashy designs'"}}
+> **Cold-start questionnaire summary** (if available): {{questionnaire_summary}}
 
 ---
 
-## 2. Cross-Domain Discovered Traits
+## 2. Recommendation Summary
 
 <!--
-  Elevate trait dimensions that appear consistently across multiple domains from each domain profile's
-  "Discovered Traits" section to this layer.
-  If a trait only appears in a single domain, leave it in that domain file.
-  What is presented here are high-level traits that are only visible when data spans multiple domains.
-  
-  Each trait dimension includes:
-    - Trait name
-    - Cross-domain manifestation (which domains show a consistent pattern)
-    - Comprehensive interpretation (what it means for recommendation strategy)
+  Write a short operational summary for recommendation agents.
+  It should say how to recommend, not just describe the user.
+  Include default list size, whether to lead with safest / cheapest / premium option,
+  and how much explanation or caveat the user likely needs.
 -->
 
-{{cross_domain_traits}}
+{{recommendation_summary}}
 
 ---
 
-## 3. Cross-Domain Deep Insights (Deep Portrait)
+## 3. Ranking Priorities
+
+When ranking products, prioritize:
+
+1. {{ranking_factor_1}}  
+   Evidence / confidence: {{factor_1_evidence}}
+2. {{ranking_factor_2}}  
+   Evidence / confidence: {{factor_2_evidence}}
+3. {{ranking_factor_3}}  
+   Evidence / confidence: {{factor_3_evidence}}
+4. {{ranking_factor_4}}  
+   Evidence / confidence: {{factor_4_evidence}}
+
+Trade-off rules:
+
+- {{tradeoff_rule_1}}  
+  Evidence / confidence: {{tradeoff_1_evidence}}
+- {{tradeoff_rule_2}}  
+  Evidence / confidence: {{tradeoff_2_evidence}}
+- {{tradeoff_rule_3}}  
+  Evidence / confidence: {{tradeoff_3_evidence}}
+
+---
+
+## 4. Decision Patterns
 
 <!--
-  This section is cohesive narrative prose — no list formatting of any kind is allowed.
-  Focus on common patterns and tensions that only emerge across domains;
-  do not repeat details already in the domain profiles.
-  Naturally weave in the cross-domain discovered traits from the section above —
-  these traits are the core material for helping the recommendation agent understand
-  "what kind of person this actually is."
-  Dimensions to cover: the underlying logic of consumption decision psychology, the internal
-  consistency of the aesthetic system, value hierarchy, modes of self-expression,
-  trajectory of preference evolution, and systemic gaps between content consumption and actual purchases.
+  Include only patterns with enough evidence to help recommendations.
+  Each pattern should be cautious, falsifiable, and operational.
+  Use this format:
+
+  ### {{Pattern name}}
+  - Inference:
+  - Confidence:
+  - Evidence:
+  - Recommendation implication:
+
+  If a pattern is only weakly supported, label it as `possible` and do not turn it into a hard filter.
 -->
 
-{{deep_portrait}}
+{{decision_patterns}}
 
 ---
 
-## 4. Analysis Memo (Cross-Domain Level)
+## 5. Search Keywords and Modifiers
+
+Use these as query expansion hints only when relevant. Do not force-fill fields without evidence.
+
+### Strongly Supported Positive Modifiers
+
+{{strong_positive_modifiers}}
+
+### Category-Specific Positive Modifiers
+
+{{category_specific_positive_modifiers}}
+
+### Possible Negative / Caution Keywords
+
+<!--
+  These are not hard dislikes unless confidence is high and evidence is strong.
+  For each item, include confidence and evidence.
+-->
+
+{{negative_or_caution_keywords}}
+
+### Unsupported / Do Not Infer
+
+<!--
+  List common assumptions that should not be inferred from the current evidence.
+  This prevents future recommendation agents from inventing preferences.
+-->
+
+{{unsupported_assumptions}}
+
+---
+
+## 6. Hard Filters
+
+Apply only when evidence is strong, the user explicitly stated the constraint, or the product category has obvious safety / compatibility requirements.
+
+- {{hard_filter_1}}  
+  Evidence / confidence: {{hard_filter_1_evidence}}
+- {{hard_filter_2}}  
+  Evidence / confidence: {{hard_filter_2_evidence}}
+- {{hard_filter_3}}  
+  Evidence / confidence: {{hard_filter_3_evidence}}
+
+---
+
+## 7. Soft Caution Signals
+
+These should lower ranking or trigger extra research, but should not automatically exclude the product.
+
+- {{soft_caution_1}}  
+  Evidence / confidence: {{soft_caution_1_evidence}}
+- {{soft_caution_2}}  
+  Evidence / confidence: {{soft_caution_2_evidence}}
+- {{soft_caution_3}}  
+  Evidence / confidence: {{soft_caution_3_evidence}}
+
+---
+
+## 8. Category Decision Map
+
+<!--
+  Keep this concise. Include only categories with enough data or strong user self-description.
+  If a category has weak evidence, label the row as low-confidence.
+-->
+
+| Category | Budget posture | Key factors | Trusted signals | Red flags | Confidence |
+|----------|----------------|-------------|-----------------|-----------|------------|
+| {{category_1}} | {{budget_posture_1}} | {{key_factors_1}} | {{trusted_signals_1}} | {{red_flags_1}} | {{confidence_1}} |
+| {{category_2}} | {{budget_posture_2}} | {{key_factors_2}} | {{trusted_signals_2}} | {{red_flags_2}} | {{confidence_2}} |
+
+---
+
+## 9. Evidence Preferences
+
+Most persuasive evidence for this user:
+
+1. {{trusted_evidence_1}}
+2. {{trusted_evidence_2}}
+3. {{trusted_evidence_3}}
+
+Weak evidence for this user:
+
+- {{weak_evidence_1}}
+- {{weak_evidence_2}}
+- {{weak_evidence_3}}
+
+---
+
+## 10. Duplication and Ownership Avoidance
+
+Recent products/categories already purchased, owned, or heavily favorited:
+
+- {{owned_or_recent_item_1}}: {{recommendation_implication_1}}
+- {{owned_or_recent_item_2}}: {{recommendation_implication_2}}
+
+Rules:
+
+- Do not recommend duplicates unless the user asks for replacement, upgrade, refill, or comparison.
+- Prefer accessories, refills, complementary products, or upgrade paths when recent ownership is clear.
+
+---
+
+## 11. Explanation Rules
+
+When explaining recommendations to this user:
+
+- Emphasize: {{emphasize}}
+- Downplay: {{downplay}}
+- Warn about: {{warn_about}}
+- Compare by: {{compare_by}}
+- Tone / detail level: {{tone_detail_level}}
+
+---
+
+## 12. Ask Before Recommending
+
+Ask a clarification question when:
+
+- {{ask_condition_1}}
+- {{ask_condition_2}}
+- {{ask_condition_3}}
+
+Recommended question style:
+
+- {{question_style_1}}
+- {{question_style_2}}
+
+---
+
+## 13. Open Questions
+
+Important unknowns that may affect recommendations:
+
+- {{open_question_1}}
+- {{open_question_2}}
+- {{open_question_3}}
+
+---
+
+## 14. Analysis Memo
 
 <!--
   Strictly under 500 words.
-  Record only cross-domain key conclusions; do not repeat analysis already in the domain files.
-  Focus on:
-  - Decision-making patterns common across domains
-  - Contradictions only discoverable by spanning multiple domains
-  - Systemic gaps between content consumption and actual purchases (if any)
+  Record only the most important cross-domain reasoning conclusions, evidence limitations,
+  and tensions that recommendation agents must remember.
+  Do not include a long narrative portrait.
 -->
 
 {{analysis_memo}}
