@@ -7,9 +7,10 @@ Use this workflow for product recommendation requests after routing from `SKILL.
 1. Use the profile as internal guidance. Do not reveal or summarize the full user profile.
 2. Prefer a small set of genuinely suitable products over a padded list of generic bestsellers.
 3. Search before recommending unless the user explicitly asks for general advice without live product lookup.
-4. Treat top-ranked marketplace results as ad-influenced. Inspect enough candidates to choose deliberately.
-5. Do not recommend products already present in the user's purchase or favorites history when that history is available.
-6. If the top-level profile suggests the user may already own, recently bought, favorited, or researched related products/categories, verify the concrete records in lower layers before recommending.
+4. Product search and product research are browser tasks: use `agent-browser` connected to the user's Chrome. Do not use generic web search as a shortcut.
+5. Treat top-ranked marketplace results as ad-influenced. Inspect enough candidates to choose deliberately.
+6. Do not recommend products already present in the user's purchase or favorites history when that history is available.
+7. If the top-level profile suggests the user may already own, recently bought, favorited, or researched related products/categories, verify the concrete records in lower layers before recommending.
 
 ## Workflow
 
@@ -17,7 +18,7 @@ Use this workflow for product recommendation requests after routing from `SKILL.
 2. **Read preference context**: read `openclaw/user-profile.md` if it exists. Use it to identify ranking priorities, filters, search modifiers, and any signals that the user may already have related purchases, favorites, ownership, or research history.
 3. **Drill down when related consumption is indicated**: if the top-level profile mentions relevant prior purchases, owned items, favorite categories, recent research, duplication avoidance, or category-specific decision patterns, read the relevant Layer 2 domain profile and then inspect the relevant Layer 1 raw data files one at a time to find concrete records. Use these records as recommendation evidence.
 4. **Generate search queries**: combine the product keyword with user-relevant modifiers such as use case, budget, risk concerns, style, skin type, size, compatibility, or "review"/"comparison".
-5. **Collect candidates**: search one or more shopping platforms or review/social sources as appropriate. Build 8-10 candidates before final ranking when possible.
+5. **Collect candidates**: use `agent-browser` in the user's Chrome to search shopping platforms or review/social sources as appropriate. Build 8-10 candidates before final ranking when possible.
 6. **Format candidates**: record candidates using the schema below. Fill unknown fields as `unknown`; do not invent missing details.
 7. **Filter hard mismatches**: remove products that exceed the budget without a strong reason, conflict with explicit user needs, have weak credibility, duplicate prior purchases/favorites, or carry profile-specific risks.
 8. **Inspect details**: open detail pages for the strongest remaining candidates. Prefer concrete product attributes, recent reviews, recurring complaints, store credibility, and availability over generic listing copy.
