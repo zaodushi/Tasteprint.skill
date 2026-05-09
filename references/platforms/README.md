@@ -69,7 +69,7 @@ After entering a platform, don't construct URLs from imagination (e.g., guessing
 
 ## General Notes
 
-- **Use agent-browser for all web operations**: Follow `references/browser-guidelines.md` before opening any platform. Browser work must happen in the user's own headed regular Google Chrome session, opened by the user with CDP port `9222`; connect with `agent-browser --cdp 9222 ...`.
+- **Use agent-browser for all web operations**: Follow `references/browser-guidelines.md` before opening any platform. Browser work must happen in the user's own headed regular Google Chrome session, opened by the user through their normal launcher; connect with `agent-browser --auto-connect ...`.
 - **Check login before collection**: After the user authorizes platforms, check each platform's login state before collecting data. If a platform is not logged in, leave its login page open and ask the user to log in in the browser or choose to skip it. If other platforms still need checking, open them in new tabs so the pending login page is not overwritten. Recheck once after the user logs in.
 - **Navigate by clicking first**: After entering a platform, find the personal account entry point on the page (avatar, "My Account", sidebar, etc.), then navigate to sub-pages by clicking within the page. Avoid URL jumps because they can break session state or trigger risk controls. Fallback URLs are only for when click navigation fails.
 - **Use click, wait, snapshot as the default loop**: Click the visible control, wait for rendering or route transition, then re-fetch the page snapshot to confirm success before extracting data or clicking again.

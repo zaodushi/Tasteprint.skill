@@ -11,6 +11,9 @@ description: |
   a good X", "帮我推荐", "帮我选", "买什么好", or any shopping/product advice request.
   Also trigger when the user wants to build or update their profile: "analyze my
   shopping habits", "generate a user profile", "了解我的消费偏好".
+  Also trigger when the user explicitly shares recommendation-relevant preference
+  facts in conversation, such as "I like X", "I don't like Y", "I already own Z",
+  "I bought Z", "avoid recommending Y", or "remember that I prefer X".
   This skill is lightweight to consult — just reading a file — so always check it
   for any product recommendation, even casual ones like "帮我推荐个杯子".
 ---
@@ -33,13 +36,48 @@ description: |
 
 ## Data Architecture
 
-Three-layer storage plus optional cold-start prior. Agents read the relevant layer as needed.
+Three-layer storage plus optional cold-start prior and conversation-derived signals. Agents read the relevant layer as needed.
 
 ### Layer 0 — Cold-Start Questionnaire (Optional)
 
 Path: `openclaw/cold-start-questionnaire.json`
 
 Short preference questionnaire from first run via `scripts/questionnaire.py`. Captures self-reported decision style, purchase anxiety, risk tolerance, aesthetic priorities. Serves as a hypothesis starting point — behavioral data may confirm or contradict these self-reports. When they conflict, behavioral data takes precedence, but note the tension in the Analysis Memo.
+
+### Layer 0.5 — Conversation Signals
+
+Path: `openclaw/conversation.json`
+
+Lightweight recommendation-relevant facts volunteered by the user during normal chat. This is an overlay for future recommendations, not a replacement for `openclaw/user-profile.md` and not a source that must be synchronized back into the profile.
+
+Use this file for explicit signals only, such as likes, dislikes, owned items, recent purchases, recurring constraints, evidence preferences, and corrections to previous assumptions. Do not store general chat transcripts, fleeting task details, private/sensitive facts that are not needed for recommendations, or weak inferences from ambiguous wording.
+
+Recommended schema:
+
+```json
+{
+  "version": 1,
+  "last_updated": "2026-01-01T00:00:00+08:00",
+  "signals": [
+    {
+      "id": "chat-20260101-001",
+      "timestamp": "2026-01-01T00:00:00+08:00",
+      "signal_type": "like | dislike | owns | bought | avoids | constraint | evidence_preference | correction",
+      "domain": "optional broad domain, such as ecommerce, content, travel gear, coffee",
+      "category": "optional product category",
+      "item_or_attribute": "specific product, brand, attribute, material, style, or decision factor",
+      "verbatim": "short exact user statement",
+      "recommendation_implication": "how future recommendations should use this",
+      "durability": "stable | contextual | temporary",
+      "confidence": "explicit | possible",
+      "status": "active | superseded",
+      "superseded_by": null
+    }
+  ]
+}
+```
+
+Keep the file compact: merge duplicate signals, mark contradicted entries as `superseded`, and keep only recommendation-useful wording. If the user asks not to remember something, remove the signal or mark it `superseded`.
 
 ### Layer 1 — Raw Data
 
@@ -78,6 +116,24 @@ Check `openclaw/user-profile.md` (just a file read — fast).
 | Product recommendation | Yes | **→ "Product Recommendations" section.** No collection needed. |
 | Product recommendation | No | Offer: build profile first, or recommend without one. Yes → Step 1. |
 | Build/update profile | Either | → Step 1. |
+| User shares explicit recommendation-relevant preference, ownership, purchase, or correction | Either | Update `openclaw/conversation.json`; do not start browser collection. |
+
+### Conversation Signal Updates
+
+When the user explicitly states recommendation-relevant information during chat, update `openclaw/conversation.json` without launching the questionnaire or browser collection.
+
+Record signals that can change future recommendations:
+
+- Likes or dislikes: "I like linen shirts", "I hate glossy plastic".
+- Ownership or purchases: "I already own AirPods Pro 3", "I bought a 27-inch 4K monitor".
+- Avoidance rules: "Do not recommend leather", "I don't want subscription products".
+- Stable constraints: "I usually need compact gear because my desk is small".
+- Evidence preferences: "I trust long-term reviews more than influencer posts".
+- Corrections: "Actually I no longer use Nespresso".
+
+Do not record signals that are only about the immediate task unless the user frames them as recurring. For example, "this time budget is $100" is a current-request constraint, while "I usually stay under $100 for headphones" is a reusable profile signal.
+
+If `openclaw/conversation.json` does not exist, create it using the schema above. Preserve existing active signals, mark contradicted signals as `superseded`, and add the new signal with a concise recommendation implication. Do not update `openclaw/user-profile.md` from conversation signals unless the user explicitly asks for a profile rebuild or profile sync.
 
 ### Step 1 — Authorization & Setup
 
