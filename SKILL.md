@@ -23,7 +23,7 @@ description: |
 ## Core Principles
 
 1. **Profile is for the recommendation agent, not the user.** Never show profile content, analysis summaries, or preference details to the user at any point — during collection, analysis, or conclusion.
-2. **Privacy: confirm once per session.** Read `openclaw/platform-consent.json` and confirm before collecting. No re-confirmation within the same session.
+2. **Privacy: confirm once per session.** Read `<skill-root>/openclaw/platform-consent.json` and confirm before collecting. No re-confirmation within the same session.
 3. **User self-description takes priority.** When behavioral data conflicts with user's own statement, follow the user. Note the tension in analysis as "observed… but the user believes…".
 4. **No shortcuts, no early stopping.** This is a deliberately long task — the user authorized it knowing that. Do not offer partial-collection menus, stop after one platform to ask how to proceed, or rationalize early exit with "enough data" or "token efficiency." Report progress inline and keep going: "Now collecting JD, 3/6 platforms done."
 5. **Complete every platform, every data type.** Every authorized platform must be attempted unless the user explicitly skips it during login precheck. Within each platform, attempt all available data types (purchases, favorites, follows, reviews, content, footprint). Technical failures require one retry before skipping with a recorded reason.
@@ -38,17 +38,25 @@ description: |
 
 Three-layer storage plus optional cold-start prior and conversation-derived signals. Agents read the relevant layer as needed.
 
+### Runtime Profile Root
+
+The profile root is always stored inside this skill's own directory:
+
+`<skill-root>/openclaw/`
+
+`<skill-root>` means the directory containing this `SKILL.md` file. Do not resolve profile paths relative to the user's current working directory, project repository, or host-agent memory directory. When launching scripts or reading/writing profile files, use absolute paths under `<skill-root>/openclaw/` whenever possible. When a command example contains `<skill-root>`, replace it with the actual absolute skill directory before running it.
+
 ### Layer 0 — Cold-Start Questionnaire (Optional)
 
-Path: `openclaw/cold-start-questionnaire.json`
+Path: `<skill-root>/openclaw/cold-start-questionnaire.json`
 
 Short preference questionnaire from first run via `scripts/questionnaire.py`. Captures self-reported decision style, purchase anxiety, risk tolerance, aesthetic priorities. Serves as a hypothesis starting point — behavioral data may confirm or contradict these self-reports. When they conflict, behavioral data takes precedence, but note the tension in the Analysis Memo.
 
 ### Layer 0.5 — Conversation Signals
 
-Path: `openclaw/conversation.json`
+Path: `<skill-root>/openclaw/conversation.json`
 
-Lightweight recommendation-relevant facts volunteered by the user during normal chat. This is an overlay for future recommendations, not a replacement for `openclaw/user-profile.md` and not a source that must be synchronized back into the profile.
+Lightweight recommendation-relevant facts volunteered by the user during normal chat. This is an overlay for future recommendations, not a replacement for `<skill-root>/openclaw/user-profile.md` and not a source that must be synchronized back into the profile.
 
 Use this file for explicit signals only, such as likes, dislikes, owned items, recent purchases, recurring constraints, evidence preferences, and corrections to previous assumptions. Do not store general chat transcripts, fleeting task details, private/sensitive facts that are not needed for recommendations, or weak inferences from ambiguous wording.
 
@@ -81,13 +89,13 @@ Keep the file compact: merge duplicate signals, mark contradicted entries as `su
 
 ### Layer 1 — Raw Data
 
-Path: `openclaw/raw-data/{platform}/{type}.json`
+Path: `<skill-root>/openclaw/raw-data/{platform}/{type}.json`
 
 One JSON per platform per data type. Most recent 100 records within the configured time range, reverse chronological. Types: `purchases`, `favorites`, `follows`, `reviews`, `content`, `footprint`. **Never load all raw data into context at once.**
 
 ### Layer 2 — Domain Profiles
 
-Path: `openclaw/domain-profiles/{domain}.md`
+Path: `<skill-root>/openclaw/domain-profiles/{domain}.md`
 
 | Domain File    | Covered Platforms |
 |----------------|-------------------|
@@ -99,7 +107,7 @@ See `references/domain-profile-template.md`. Skip if insufficient data for a dom
 
 ### Layer 3 — Cross-Platform Comprehensive Profile
 
-Path: `openclaw/user-profile.md`
+Path: `<skill-root>/openclaw/user-profile.md`
 
 Distilled from all domain profiles. Focuses on cross-domain insights — does not repeat domain-level details. See `references/profile-template.md`.
 
@@ -109,18 +117,18 @@ Distilled from all domain profiles. Focuses on cross-domain insights — does no
 
 ### Step 0 — Route the Request
 
-Check `openclaw/user-profile.md` (just a file read — fast).
+Check `<skill-root>/openclaw/user-profile.md` (just a file read — fast).
 
 | User wants... | Profile exists? | Action |
 |---------------|----------------|--------|
 | Product recommendation | Yes | **→ "Product Recommendations" section.** No collection needed. |
 | Product recommendation | No | Offer: build profile first, or recommend without one. Yes → Step 1. |
 | Build/update profile | Either | → Step 1. |
-| User shares explicit recommendation-relevant preference, ownership, purchase, or correction | Either | Update `openclaw/conversation.json`; do not start browser collection. |
+| User shares explicit recommendation-relevant preference, ownership, purchase, or correction | Either | Update `<skill-root>/openclaw/conversation.json`; do not start browser collection. |
 
 ### Conversation Signal Updates
 
-When the user explicitly states recommendation-relevant information during chat, update `openclaw/conversation.json` without launching the questionnaire or browser collection.
+When the user explicitly states recommendation-relevant information during chat, update `<skill-root>/openclaw/conversation.json` without launching the questionnaire or browser collection.
 
 Record signals that can change future recommendations:
 
@@ -133,25 +141,25 @@ Record signals that can change future recommendations:
 
 Do not record signals that are only about the immediate task unless the user frames them as recurring. For example, "this time budget is $100" is a current-request constraint, while "I usually stay under $100 for headphones" is a reusable profile signal.
 
-If `openclaw/conversation.json` does not exist, create it using the schema above. Preserve existing active signals, mark contradicted signals as `superseded`, and add the new signal with a concise recommendation implication. Do not update `openclaw/user-profile.md` from conversation signals unless the user explicitly asks for a profile rebuild or profile sync.
+If `<skill-root>/openclaw/conversation.json` does not exist, create it using the schema above. Preserve existing active signals, mark contradicted signals as `superseded`, and add the new signal with a concise recommendation implication. Do not update `<skill-root>/openclaw/user-profile.md` from conversation signals unless the user explicitly asks for a profile rebuild or profile sync.
 
 ### Step 1 — Authorization & Setup
 
 **1.0 Questionnaire & Platform Consent** — Before profile collection, collect platform authorization through the questionnaire UI. The questionnaire asks the user to select authorized platforms and data range first, then shows the original cold-start preference questions.
 
-1. First check `openclaw/cold-start-questionnaire.json` and `openclaw/platform-consent.json`. If both exist and are non-empty, do not launch the questionnaire again; use them as the cold-start prior and platform authorization config.
-2. If either file is missing, check `openclaw/.questionnaire-in-progress.json`. If it exists, assume the user may already be filling out the questionnaire. Do not start another questionnaire. Tell the user the questionnaire is already open/in progress, ask them to notify you after they complete it, then end your response. Do not continue to collection until the user comes back.
+1. First check `<skill-root>/openclaw/cold-start-questionnaire.json` and `<skill-root>/openclaw/platform-consent.json`. If both exist and are non-empty, do not launch the questionnaire again; use them as the cold-start prior and platform authorization config.
+2. If either file is missing, check `<skill-root>/openclaw/.questionnaire-in-progress.json`. If it exists, assume the user may already be filling out the questionnaire. Do not start another questionnaire. Tell the user the questionnaire is already open/in progress, ask them to notify you after they complete it, then end your response. Do not continue to collection until the user comes back.
 3. Only when a required file is missing and no questionnaire is in progress, launch the questionnaire once as a background/long-running process so its local HTTP server stays alive after you respond. If your command tool supports nonblocking/background execution for long-running commands, use that mode:
    ```bash
-   python <skill-path>/scripts/questionnaire.py --output openclaw/cold-start-questionnaire.json --platform-consent-output openclaw/platform-consent.json
+   python <skill-root>/scripts/questionnaire.py
    ```
-4. Wait only until the process prints `Questionnaire ready at ...` or `openclaw/.questionnaire-in-progress.json` exists with a running `pid`. This confirms the browser page has opened and the submit server is still alive.
+4. Wait only until the process prints `Questionnaire ready at ...` or `<skill-root>/openclaw/.questionnaire-in-progress.json` exists with a running `pid`. This confirms the local questionnaire server is alive. If the browser page does not open automatically, give the printed URL to the user.
 5. The questionnaire script opens the questionnaire page for the user. Do not use `agent-browser` to open, navigate to, or fill out the questionnaire page. After confirming the questionnaire is ready, tell the user to complete it and notify you when done, then end your response. Do not kill the questionnaire process, keep polling for completion, or continue to collection in the same turn.
-6. If opening the questionnaire times out or seems slow, do not re-run the command. Re-check `openclaw/cold-start-questionnaire.json`, `openclaw/platform-consent.json`, and `openclaw/.questionnaire-in-progress.json` first. Once the required files exist, stop all questionnaire attempts.
+6. If opening the questionnaire times out or seems slow, do not re-run the command. Re-check `<skill-root>/openclaw/cold-start-questionnaire.json`, `<skill-root>/openclaw/platform-consent.json`, and `<skill-root>/openclaw/.questionnaire-in-progress.json` first. Once the required files exist, stop all questionnaire attempts.
 
-If `openclaw/user-profile.md` already exists (update run), keep the existing cold-start profile data, but still require `openclaw/platform-consent.json` before collecting platform data. If the consent file is missing, use the questionnaire rather than verbally asking the user to list platforms.
+If `<skill-root>/openclaw/user-profile.md` already exists (update run), keep the existing cold-start profile data, but still require `<skill-root>/openclaw/platform-consent.json` before collecting platform data. If the consent file is missing, use the questionnaire rather than verbally asking the user to list platforms.
 
-**1.1 Read Authorization Config** — Read `openclaw/platform-consent.json`:
+**1.1 Read Authorization Config** — Read `<skill-root>/openclaw/platform-consent.json`:
 ```json
 {
   "authorized_platforms": ["taobao", "jd", "xiaohongshu"],
@@ -161,7 +169,7 @@ If `openclaw/user-profile.md` already exists (update run), keep the existing col
 ```
 Supported: `taobao`, `jd`, `amazon`, `shopee`, `xiaohongshu`, `douyin`, `tiktok`, `bilibili`, `youtube`, `facebook`, `x`, `linkedin`, `chatgpt`
 
-**1.2 Confirm Scope** — Show the authorized platforms and data range from `openclaw/platform-consent.json`, ask the user to confirm, then proceed without further confirmation. If the config is missing or empty, do not ask verbally which platforms to collect; launch or resume the questionnaire so the user can select platforms themselves.
+**1.2 Confirm Scope** — Show the authorized platforms and data range from `<skill-root>/openclaw/platform-consent.json`, ask the user to confirm, then proceed without further confirmation. If the config is missing or empty, do not ask verbally which platforms to collect; launch or resume the questionnaire so the user can select platforms themselves.
 
 **1.3 Browser Setup & Login Precheck** — After the user confirms the platforms, complete the browser connection setup in `references/browser-guidelines.md`, then check login state for each authorized platform before collecting data.
 
@@ -203,7 +211,7 @@ Platform file mapping:
 - Before collecting a platform, read its navigation file. Do not load unrelated platform files into context.
 - Complete all data types for one platform before moving to the next
 - Basic first (purchases, favorites, follows), then deep-dive (reviews, content, footprint)
-- After collecting each data type, immediately write to `openclaw/raw-data/{platform}/{type}.json`
+- After collecting each data type, immediately write to `<skill-root>/openclaw/raw-data/{platform}/{type}.json`
 - Retain the most recent 100 records within the configured time range, reverse chronological; default range: 12 months
 - After entering a platform, locate the personal account entry (avatar, "My Account", sidebar, etc.), then navigate to sub-pages by clicking within the page
 
@@ -212,7 +220,7 @@ Platform file mapping:
 ✓ Taobao done [1/6] — purchases ✓ | favorites ✓ | follows ✓ | reviews ✗(no entry) | content N/A | footprint ✓
 ```
 
-**Full collection check** — after all platforms, scan `openclaw/raw-data/` to confirm coverage. Go back for any overlooked platform. Only proceed to Step 3 after passing this check.
+**Full collection check** — after all platforms, scan `<skill-root>/openclaw/raw-data/` to confirm coverage. Go back for any overlooked platform. Only proceed to Step 3 after passing this check.
 
 ---
 
@@ -245,9 +253,9 @@ Every discovered trait must be backed by at least 2 data points. The dimensions 
 
 ### Step 4 — Profile Synthesis
 
-**4.1 Domain Profiles (Layer 2)** — For each domain with sufficient data, generate `openclaw/domain-profiles/{domain}.md` per `references/domain-profile-template.md`. Includes: category/brand preferences, price sensitivity, decision factors, behavioral patterns, discovered traits, Analysis Memo (under 500 words). Skip domains with insufficient data.
+**4.1 Domain Profiles (Layer 2)** — For each domain with sufficient data, generate `<skill-root>/openclaw/domain-profiles/{domain}.md` per `references/domain-profile-template.md`. Includes: category/brand preferences, price sensitivity, decision factors, behavioral patterns, discovered traits, Analysis Memo (under 500 words). Skip domains with insufficient data.
 
-**4.2 Recommendation Profile (Layer 3)** — Read all domain profiles, generate `openclaw/user-profile.md` per `references/profile-template.md`. Preserve basic information such as age range, gender, location/shopping context, work/lifestyle context, primary platforms, price sensitivity, risk tolerance, novelty tolerance, and aesthetic/style signals when evidence exists. Write the profile for recommendation use: ranking priorities, trade-off rules, decision patterns, search modifiers, filters, evidence preferences, duplication avoidance, explanation rules, and open questions. Do not include a long Deep Portrait. Mark inferred decision rules and keywords with evidence and confidence; do not force-fill keyword fields without support.
+**4.2 Recommendation Profile (Layer 3)** — Read all domain profiles, generate `<skill-root>/openclaw/user-profile.md` per `references/profile-template.md`. Preserve basic information such as age range, gender, location/shopping context, work/lifestyle context, primary platforms, price sensitivity, risk tolerance, novelty tolerance, and aesthetic/style signals when evidence exists. Write the profile for recommendation use: ranking priorities, trade-off rules, decision patterns, search modifiers, filters, evidence preferences, duplication avoidance, explanation rules, and open questions. Do not include a long Deep Portrait. Mark inferred decision rules and keywords with evidence and confidence; do not force-fill keyword fields without support.
 
 ---
 
@@ -289,7 +297,7 @@ Downgrade: can't login → skip and note; sparse data (<5 purchases/12mo) → ba
 
 1. Re-execute Steps 1–4 with incremental data (append new records to front of Layer 1 files, cap at 100)
 2. Incorporate a "changes" dimension into domain profiles
-3. Append a Changelog entry to `openclaw/user-profile.md`
+3. Append a Changelog entry to `<skill-root>/openclaw/user-profile.md`
 
 ---
 

@@ -1,7 +1,7 @@
 # User Recommendation Profile (Layer 3)
 
 > Generated at: {{datetime}}
-> Covered domains: {{domains}} (detailed domain profiles in `openclaw/domain-profiles/`)
+> Covered domains: {{domains}} (detailed domain profiles in `<skill-root>/openclaw/domain-profiles/`)
 > Data time range: {{date_range}}
 
 This file is the top-level profile for product recommendation agents. Preserve basic user information, but write every recommendation-relevant inference as an actionable rule with evidence and confidence. Do not include a long "Deep Portrait" narrative.

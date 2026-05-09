@@ -1,6 +1,6 @@
 # Data Collection Field Schemas
 
-Field definitions for each data type collected per platform. All files are written to `openclaw/raw-data/{platform}/{type}.json`.
+Field definitions for each data type collected per platform. All files are written to `<skill-root>/openclaw/raw-data/{platform}/{type}.json`.
 
 ---
 

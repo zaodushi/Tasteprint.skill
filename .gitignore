@@ -4,3 +4,6 @@ __pycache__/
 
 # Runtime data generated while using the skill.
 openclaw/
+
+# Local-only evaluation notes and fixtures.
+tests/

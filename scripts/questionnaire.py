@@ -5,7 +5,7 @@ Opens a browser-based questionnaire and saves results to JSON.
 Zero external dependencies — uses only Python standard library.
 
 Usage:
-    python questionnaire.py --output openclaw/cold-start-questionnaire.json
+    python questionnaire.py
 """
 
 import argparse
@@ -668,8 +668,15 @@ def _remove_status(path):
 # ─── Main ────────────────────────────────────────────────────────────────────
 
 def main():
+    skill_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    default_output = os.path.join(skill_root, 'openclaw', 'cold-start-questionnaire.json')
+
     parser = argparse.ArgumentParser(description='Cold-start preference questionnaire')
-    parser.add_argument('--output', required=True, help='Path to save the JSON result')
+    parser.add_argument(
+        '--output',
+        default=default_output,
+        help='Path to save the JSON result. Defaults to <skill-root>/openclaw/cold-start-questionnaire.json.'
+    )
     parser.add_argument(
         '--platform-consent-output',
         help='Path to save authorized platforms config. Defaults to platform-consent.json next to --output.'
