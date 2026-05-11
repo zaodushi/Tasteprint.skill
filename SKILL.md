@@ -8,14 +8,13 @@ description: |
   Only if no profile exists yet does the skill guide you through building one via
   browser-based data collection (which the user can choose to do or skip).
   Trigger on: "recommend me X", "help me pick X", "what X should I buy", "find me
-  a good X", "帮我推荐", "帮我选", "买什么好", or any shopping/product advice request.
+  a good X", or any shopping/product advice request.
   Also trigger when the user wants to build or update their profile: "analyze my
-  shopping habits", "generate a user profile", "了解我的消费偏好".
+  shopping habits", "generate a user profile".
   Also trigger when the user explicitly shares recommendation-relevant preference
   facts in conversation, such as "I like X", "I don't like Y", "I already own Z",
   "I bought Z", "avoid recommending Y", or "remember that I prefer X".
-  This skill is lightweight to consult — just reading a file — so always check it
-  for any product recommendation, even casual ones like "帮我推荐个杯子".
+  This skill is lightweight to consult — just reading a file — so always check it for any product recommendation.
 ---
 
 # User Profiler Skill
