@@ -2,7 +2,7 @@
 __pycache__/
 *.py[cod]
 
-# Runtime data generated while using the skill.
+# Default user profile/runtime data generated while using the skill.
 openclaw/
 
 # Local-only evaluation notes and fixtures.

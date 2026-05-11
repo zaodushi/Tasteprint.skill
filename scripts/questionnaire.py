@@ -197,16 +197,6 @@ const Q = {
       {id:'detailed_compare', code:'C', text:'给我详细对比 / 多个维度，我自己研究'},
       {id:'depends_price_category', code:'D', text:'视价位 / 品类而定（小额自动，大额我来定）'}
     ]
-  },
-  q6_1: {
-    text: '自动下单的价格上限大致是？',
-    options: [
-      {id:'under_100', code:'A', text:'100 元以下'},
-      {id:'100_500', code:'B', text:'100–500'},
-      {id:'500_2000', code:'C', text:'500–2000'},
-      {id:'over_2000', code:'D', text:'2000 以上'},
-      {id:'never_auto', code:'E', text:'都不要自动'}
-    ]
   }
 };
 
@@ -224,7 +214,6 @@ function buildFlow() {
   base.push('q2','q3','q4');
   if (answers.q4 && answers.q4.id === 'early_adopter') base.push('q4_1');
   base.push('q5','q6');
-  if (answers.q6 && answers.q6.id === 'depends_price_category') base.push('q6_1');
   flow = base;
 }
 
@@ -549,8 +538,7 @@ async function doSubmit() {
     data_range_months: dataRangeMonths,
     branch_triggers: {
       'Q1.1': flow.includes('q1_1'),
-      'Q4.1': flow.includes('q4_1'),
-      'Q6.1': flow.includes('q6_1')
+      'Q4.1': flow.includes('q4_1')
     },
     answers: out,
     unanswered: unanswered

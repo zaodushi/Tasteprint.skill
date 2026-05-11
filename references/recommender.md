@@ -13,6 +13,15 @@ Use this workflow for product recommendation requests after routing from `SKILL.
 7. If the top-level profile or `<skill-root>/openclaw/conversation.json` suggests the user may already own, recently bought, favorited, or researched related products/categories, verify the concrete records in lower layers when available before recommending.
 8. Treat active conversation signals as the freshest explicit user input. If they conflict with older profile inferences, follow the conversation signal and keep the conflict internal.
 
+## Recommendation Quality Constraints
+
+Apply these as ranking principles, not rigid cutoffs:
+
+1. Rank by the combined fit: user profile/current request, budget, concrete product attributes, rating/review quality, buyer volume, seller reliability, availability, and risk.
+2. Downgrade or filter products with clearly low ratings, recurring serious complaints, very low buyer/review volume, unreliable sellers, or only promoted-placement evidence.
+3. If the user prefers safe or reliable choices, favor stronger review/sales evidence and credible stores over novelty or marginal feature gains.
+4. Avoid popularity bias: popular products still need user fit, and niche products can rank well when evidence is credible and the trade-off is clear.
+
 ## Workflow
 
 1. **Anchor the request**: identify product category, use case, budget, constraints, and country/platform context. If a missing constraint can materially change the answer, ask one short question; otherwise make a reasonable assumption and state it.
@@ -22,9 +31,9 @@ Use this workflow for product recommendation requests after routing from `SKILL.
 5. **Generate search queries**: combine the product keyword with user-relevant modifiers such as use case, budget, risk concerns, style, skin type, size, compatibility, or "review"/"comparison".
 6. **Collect candidates**: use `agent-browser` in the user's Chrome to search shopping platforms or review/social sources as appropriate. Build 8-10 candidates before final ranking when possible.
 7. **Format candidates**: record candidates using the schema below. Fill unknown fields as `unknown`; do not invent missing details.
-8. **Filter hard mismatches**: remove products that exceed the budget without a strong reason, conflict with explicit user needs, have weak credibility, duplicate prior purchases/favorites, active conversation avoidance signals, or profile-specific risks.
+8. **Filter hard mismatches**: remove products that exceed the budget without a strong reason, conflict with explicit user needs, have weak credibility, duplicate prior purchases/favorites, active conversation avoidance signals, profile-specific risks, or weak review/seller evidence.
 9. **Inspect details**: open detail pages for the strongest remaining candidates. Prefer concrete product attributes, recent reviews, recurring complaints, store credibility, and availability over generic listing copy.
-10. **Rank by judgment**: rank candidates according to profile fit, active conversation-signal fit, price-value fit, evidence quality, prior consumption evidence, risk control, and availability. Let the agent decide; do not use a script unless the user asks.
+10. **Rank by judgment**: rank candidates according to profile fit, active conversation-signal fit, price-value fit, market evidence, prior consumption evidence, risk control, and availability. Let the agent decide; do not use a script unless the user asks.
 11. **Return 3-5 recommendations**: fewer is acceptable if only a few products genuinely fit. Include concerns and trade-offs.
 
 ## Related Consumption Drill-Down
@@ -60,6 +69,7 @@ Use this structure while collecting and comparing products:
   "price": "",
   "shop_or_seller": "",
   "review_signal": "",
+  "market_evidence": "",
   "key_attributes": [],
   "matched_preferences": [],
   "prior_consumption_evidence": [],
@@ -71,7 +81,8 @@ Use this structure while collecting and comparing products:
 
 Field guidance:
 
-- `review_signal`: rating, review count, sales signal, or a short note such as "many recent complaints about sizing".
+- `review_signal`: rating, review count, review quality, or a short note such as "many recent complaints about sizing".
+- `market_evidence`: sales/buyer signal, seller reliability, official/authorized store status, or whether the result looked sponsored/promoted.
 - `key_attributes`: specific product facts from the listing or detail page, not generic marketing claims.
 - `matched_preferences`: why this product fits the user's known or stated preferences.
 - `prior_consumption_evidence`: concrete lower-layer records that affect the recommendation, such as "recently bought similar sunscreen, avoid duplicate" or "favorited several compact travel versions". Keep this internal unless the user asks for detail.
@@ -107,4 +118,6 @@ Quality bar:
 - The first recommendation is the best overall match, not automatically the cheapest.
 - Every recommendation must include at least one concrete product detail from research.
 - Personalization must be specific enough that it would not work unchanged for any user.
+- Low rating, thin buyer evidence, seller risk, or promoted-only evidence must affect ranking or be disclosed as a concern.
+- Do not let popularity alone dominate the list.
 - If evidence is thin or search results are poor, say so directly.
