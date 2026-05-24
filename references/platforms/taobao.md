@@ -4,39 +4,144 @@ Domains: `taobao.com`, `tmall.com`
 
 ## Data to Collect
 
-- Order records
-- Favorites
-- Followed shops
-- Review management
-- Browsing history
+- Order records (`purchases`)
+- Cart items (`cart`)
+- Purchased shops (`bought_shops`)
+- Favorites (`favorites`)
+- Followed shops (`follows`)
+- Review management (`reviews`)
+- Browsing history / footprint (`footprint`)
 
-## Navigation Hints
+## Login and Entry
 
-- Start from the homepage and find the personal account entry point by clicking visible account, avatar, "My Taobao", or similar page elements.
-- Prefer clicking through the account center to reach orders, favorites, followed shops, reviews, and browsing history.
-- Re-fetch the page content after each click; Taobao pages may update content without a meaningful URL change.
+Start at `https://www.taobao.com` in the user's regular Chrome session. A signed-in page commonly exposes the username plus links such as `已买到的宝贝`, `我的淘宝`, `购物车`, `收藏夹`, `已买到`, `买过的店`, and `足迹`.
+
+Taobao clicks can return `✓ Done` without changing the page. After every click, verify with URL plus visible page text. Do not rely on the page title alone; some Taobao pages keep a stale title after SPA navigation.
+
+If `agent-browser` reports a local sandbox/socket permission error for `~/.agent-browser`, retry the same browser command through the available escalated/approved execution path. Do not interpret that local error as a Taobao access failure.
+
+## Orders / Purchases
+
+Preferred path:
+
+1. From the homepage, click the visible `已买到的宝贝` or `已买到` entry.
+2. Wait briefly and verify URL/content.
+3. If URL and visible content do not change, treat the click as failed.
+
+Fallback URL after click failure:
+
+`https://buyertrade.taobao.com/trade/itemlist/list_bought_items.htm`
+
+The newer order page usually exposes:
+
+- Left navigation for `已买到的宝贝`, `宝贝收藏有降价`, `关注店铺`, `我的足迹`, `购买过的店铺`, `评价管理`
+- Order tabs such as `所有订单`, `待付款`, `待发货`, `待收货`, `待评价`
+- Order cards with date, order number, shop, item title, SKU/options, item price, paid price, status, and operation links
+- Pagination at the bottom
+
+Extract only order cards. The page can also contain logistics status blocks, pickup contacts, addresses, phone numbers, pickup codes, after-sale/help links, order recommendations, "recently viewed" products, and footer links. Do not include any of those in `purchases.json`.
+
+Pagination controls may accept a click without changing pages. After each pagination attempt, verify at least two of: active page number changed, URL/page parameter changed, first visible order card changed, or visible order dates changed. If a normal click fails, retry once with a fresh ref or the page's own pagination link/button through the current `agent-browser` JavaScript/evaluate workflow. If the page still does not change, keep the records already extracted and write `purchases.json` with `status: "partial"` and the pagination failure in `collection_notes`. Stop when visible records fall outside the configured date range.
+
+## Cart
+
+Use the visible cart link or fallback:
+
+`https://cart.taobao.com/cart.htm`
+
+Collect visible cart items and saved/unavailable states only. Do not select items, change quantities, remove items, save for later, apply coupons, or proceed to checkout. If the cart is visibly empty, write `cart.json` with `status: "empty"` and evidence.
+
+## Favorites
+
+Preferred path: from the Taobao account center left navigation click `宝贝收藏有降价` or the homepage `收藏夹`.
+
+Observed route:
+
+`https://i.taobao.com/my_itaobao/itao-tool/collect`
+
+Favorites are lazy-loaded card grids. The first screen is incomplete.
+
+Collection rules:
+
+1. Verify the page text contains `我的收藏` or `全部宝贝`.
+2. Capture visible item cards only, not search suggestions or nav.
+3. Scroll in bounded passes: capture visible cards, scroll, wait briefly, capture newly visible cards, then write progress.
+4. Stop when repeated scrolls add no new cards, an end state is visible, a challenge appears, or the 100-record cap is reached.
+5. If scrolling or JavaScript extraction runs long, write `favorites.json` with `status: "partial"` and the records captured so far.
+
+Favorite dates are often not visible. Leave `date` null rather than inventing one.
+
+## Followed Shops
+
+Preferred path: from the Taobao account center left navigation click `关注店铺`.
+
+Observed route:
+
+`https://i.taobao.com/my_itaobao/subscription`
+
+The page can expose shop name, follow age (`14天前关注`, `30天前关注`, etc.), recent visit count, tabs such as `全部`, `常逛`, `买过`, `最近关注`, and shop product shelves.
+
+Collect only shop/account-level metadata for `follows.json`: shop name, visible follow recency, recent visit signal, category/domain, and follow status. Do not treat the shop's displayed product shelf as user purchase/favorite behavior.
+
+## Purchased Shops
+
+This is distinct from followed shops and should be collected as `bought_shops.json` when available.
+
+Fallback URL after visible navigation fails:
+
+`https://favorite.taobao.com/list_bought_shops_n.htm?itemtype=0`
+
+Quote this URL in shell commands because of the `?`.
+
+The page can expose category buckets, shop list, follow status, and pagination. Collect shop rows and paginate until the configured cap or page end. Do not click follow/unfollow/delete controls.
+
+The page title may remain `收藏夹` even when the visible body is `购买过的店铺`. For status evidence, prefer the URL plus visible body text/category tabs over the browser title alone.
+
+## Reviews
+
+Preferred path: from account center click `评价管理`.
+
+Observed route:
+
+`https://rate.taobao.com/myRate.htm`
+
+Important: the default view may mix `来自卖家的评价` with user-written feedback. For preference analysis, switch to `给他人的评价` and collect only user-authored review text when present.
+
+Filter out:
+
+- `评价方未及时做出评价,系统默认好评!`
+- `此用户没有填写评价。`
+- Seller praise/thanks templates shown in received evaluations
+- `不计分` markers unless useful for status
+
+When the user-written review is absent, record the related item only if needed for review coverage, with no inferred sentiment.
+
+If the `给他人的评价` view contains only default praise, "not filled in" text, received seller messages, or seller thanks/templates after filtering, write `reviews.json` as `empty` rather than `collected`. A review counts as collected only when there is visible user-authored text or another explicit user-written signal.
+
+## Footprint / Browsing History
+
+Preferred path: from account center click `我的足迹`.
+
+Observed route:
+
+`https://i.taobao.com/my_itaobao/itao-tool/footMark`
+
+The title can remain stale, so verify by visible text such as `我的足迹` and date groups. Footprint records are grouped by month/day (`05月24日`) and may include labels such as `今天` or `昨天`. Infer the year from the current date and configured data range; be careful around New Year boundaries.
+
+Collect by visible date group and card. Scroll to load more. Store summary-level browsing categories in `footprint.json` unless item-level detail is needed for a current recommendation.
 
 ## Product Search
 
 - Search from the visible Taobao/Tmall search box: click the input, type the query, and submit with the page's search button or Enter.
+- Verify that the input value or result page query matches the intended query before extracting candidates.
 - Do not construct search URLs or modify query parameters such as `q`, `keyword`, sorting, or pagination. Repeated direct URL parameter changes can trigger Taobao risk controls.
 - Change sort/filter options by clicking visible page controls. If normal clicking fails, stop or try another platform; do not fall back to URL parameter editing.
 
-## Lazy-Loaded Lists
+## Completion Notes
 
-Favorites and followed shops are lazy-loaded. The first screen is only a partial list, not the full dataset.
+For each data type, write an envelope with status and evidence. Examples:
 
-When collecting favorites or followed shops:
-
-1. Capture the visible items.
-2. Scroll down repeatedly and wait after each scroll for more cards/shops to load.
-3. Re-fetch the page content after each scroll and append only new items.
-4. Stop only when repeated scrolls no longer add new items, the page clearly reaches the end, or the configured 100-record cap is reached.
-
-Do not save `favorites.json` or `follows.json` from the first screen alone unless the page has been fully scrolled and verified to contain no more items.
-
-## Fallback URLs
-
-- Orders page: `https://buyertrade.taobao.com/trade/itemlist/list_bought_items.htm`
-
-Use fallback URLs only after click navigation fails.
+- `purchases`: `collected` with order page URL and visible `所有订单`
+- `cart`: `empty` with visible `购物车空空如也`
+- `favorites`: `partial` if scrolling failed before reaching the end
+- `reviews`: `collected` only after checking `给他人的评价`

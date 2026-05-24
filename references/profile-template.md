@@ -4,7 +4,7 @@
 > Covered domains: {{domains}} (detailed domain profiles in `<skill-root>/openclaw/domain-profiles/`)
 > Data time range: {{date_range}}
 
-This file is the top-level profile for product recommendation agents. Preserve basic user information, but write every recommendation-relevant inference as an actionable rule with evidence and confidence. Do not include a long "Deep Portrait" narrative.
+This file is the top-level long-term profile for product recommendation agents. Treat it as a durable prior, not as current-task truth. Preserve basic user information, but write every recommendation-relevant inference as an actionable rule with evidence, scope, and confidence. Do not include current-task hypotheses or a long "Deep Portrait" narrative.
 
 ---
 
@@ -18,6 +18,9 @@ This file is the top-level profile for product recommendation agents. Preserve b
 6. **Prefer recommendation actions over personality prose.** Translate insights into search modifiers, ranking priorities, hard filters, soft caution signals, and explanation rules.
 7. **Keep uncertainty visible.** If evidence suggests but does not prove a preference or dislike, phrase it as a possible tendency and explain what would confirm it.
 8. **Avoid unsupported demographic stereotypes.** Age, gender, job, and location may inform context, but do not infer product preferences from demographics alone.
+9. **Prefer feature-level preferences over product-level preferences.** Do not write "likes product X" when the useful signal is "prefers feature Y / avoids feature Z." Mention products only as evidence, ownership, or duplication-avoidance facts.
+10. **Exclude current-task hypotheses.** Temporary budgets, one-off priorities, and in-task corrections belong in `<skill-root>/openclaw/task-hypotheses/{task_id}.json`. Promote them here only when they are durable: explicit long-term preference, repeated cross-task pattern, ownership/status fact, or correction to the old profile.
+11. **Profile-derived signals must be re-resolved per task.** A future recommendation agent should copy relevant profile priors into task hypotheses with `source: "profile_inference"` before using them for filtering, ranking, or explanation.
 
 ---
 
@@ -54,9 +57,10 @@ This file is the top-level profile for product recommendation agents. Preserve b
 
 <!--
   Write a short operational summary for recommendation agents.
-  It should say how to recommend, not just describe the user.
+  It should say how to use this profile as a long-term prior, not as a fixed answer.
   Include default list size, whether to lead with safest / cheapest / premium option,
-  and how much explanation or caveat the user likely needs.
+  how much explanation or caveat the user likely needs, and which assumptions must
+  be checked in task hypotheses before use.
 -->
 
 {{recommendation_summary}}
@@ -65,7 +69,7 @@ This file is the top-level profile for product recommendation agents. Preserve b
 
 ## 3. Ranking Priorities
 
-When ranking products, prioritize:
+Long-term ranking tendencies to consider after current-task constraints are resolved:
 
 1. {{ranking_factor_1}}  
    Evidence / confidence: {{factor_1_evidence}}
@@ -92,13 +96,16 @@ Trade-off rules:
 <!--
   Include only patterns with enough evidence to help recommendations.
   Each pattern should be cautious, falsifiable, and operational.
+  Include scope: when the pattern likely applies and when it should not be assumed.
   Use this format:
 
   ### {{Pattern name}}
   - Inference:
+  - Scope:
   - Confidence:
   - Evidence:
   - Recommendation implication:
+  - Task-hypothesis use:
 
   If a pattern is only weakly supported, label it as `possible` and do not turn it into a hard filter.
 -->
@@ -141,7 +148,7 @@ Use these as query expansion hints only when relevant. Do not force-fill fields 
 
 ## 6. Hard Filters
 
-Apply only when evidence is strong, the user explicitly stated the constraint, or the product category has obvious safety / compatibility requirements.
+Durable hard filters. Apply only when evidence is strong, the user explicitly stated the constraint as long-term, or the product category has obvious safety / compatibility requirements. In a concrete task, copy applicable filters into task hypotheses before filtering.
 
 - {{hard_filter_1}}  
   Evidence / confidence: {{hard_filter_1_evidence}}
@@ -170,6 +177,8 @@ These should lower ranking or trigger extra research, but should not automatical
 <!--
   Keep this concise. Include only categories with enough data or strong user self-description.
   If a category has weak evidence, label the row as low-confidence.
+  Express product/category behavior through features, constraints, evidence preferences,
+  and red flags, not just named products.
 -->
 
 | Category | Budget posture | Key factors | Trusted signals | Red flags | Confidence |
@@ -197,7 +206,7 @@ Weak evidence for this user:
 
 ## 10. Duplication and Ownership Avoidance
 
-Recent products/categories already purchased, owned, or heavily favorited:
+Recent products/categories already purchased, owned, in cart, bookmarked, or heavily favorited:
 
 - {{owned_or_recent_item_1}}: {{recommendation_implication_1}}
 - {{owned_or_recent_item_2}}: {{recommendation_implication_2}}
@@ -206,6 +215,7 @@ Rules:
 
 - Do not recommend duplicates unless the user asks for replacement, upgrade, refill, or comparison.
 - Prefer accessories, refills, complementary products, or upgrade paths when recent ownership is clear.
+- Treat current cart items as active intent and duplication-avoidance evidence before recommending adjacent products.
 
 ---
 
@@ -221,7 +231,20 @@ When explaining recommendations to this user:
 
 ---
 
-## 12. Ask Before Recommending
+## 12. Profile Maintenance Notes
+
+<!--
+  Record durable updates only. Do not paste task hypotheses here.
+  If a previous profile signal was corrected or made stale by the user, record the
+  correction briefly with evidence and date. For task-local changes, refer to the
+  relevant task hypothesis file instead.
+-->
+
+{{profile_maintenance_notes}}
+
+---
+
+## 13. Ask Before Recommending
 
 Ask a clarification question when:
 
@@ -236,7 +259,7 @@ Recommended question style:
 
 ---
 
-## 13. Open Questions
+## 14. Open Questions
 
 Important unknowns that may affect recommendations:
 
@@ -246,7 +269,7 @@ Important unknowns that may affect recommendations:
 
 ---
 
-## 14. Analysis Memo
+## 15. Analysis Memo
 
 <!--
   Strictly under 500 words.

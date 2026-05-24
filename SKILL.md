@@ -24,18 +24,20 @@ description: |
 1. **Profile is for the recommendation agent, not the user.** Never show profile content, analysis summaries, or preference details to the user at any point — during collection, analysis, or conclusion.
 2. **Privacy: confirm once per session.** Read `<skill-root>/openclaw/platform-consent.json` and confirm before collecting. No re-confirmation within the same session.
 3. **User self-description takes priority.** When behavioral data conflicts with user's own statement, follow the user. Note the tension in analysis as "observed… but the user believes…".
-4. **No shortcuts, no early stopping.** This is a deliberately long task — the user authorized it knowing that. Do not offer partial-collection menus, stop after one platform to ask how to proceed, or rationalize early exit with "enough data" or "token efficiency." Report progress inline and keep going: "Now collecting JD, 3/6 platforms done."
-5. **Complete every platform, every data type.** Every authorized platform must be attempted unless the user explicitly skips it during login precheck. Within each platform, attempt all available data types (purchases, favorites, follows, reviews, content, footprint). Technical failures require one retry before skipping with a recorded reason.
-6. **Profile only after full collection.** A profile built from one or two platforms causes serious bias — the same user may behave very differently across Taobao and Xiaohongshu. All platforms must be collected (or explicitly failed) before Step 3.
-7. **All web operations use agent-browser attached to the user's own Chrome.** Before any browser or internet task, read and use the `agent-browser` skill. Browser work must happen in the user's already-open, headed, regular Google Chrome session. Do not create a separate `agent-browser` profile, do not launch Chrome for Testing, and do not start a fresh automated browser profile for collection or product search.
-8. **Connect with auto-connect, not a manually launched CDP port.** Ask the user to open their normal Chrome themselves if it is not already open, then connect with `agent-browser --auto-connect ...`. The user may need to approve the connection prompt; wait and retry a few times. Do not tell the user to launch Chrome from the command line with `--remote-debugging-port`, because that often cannot attach to the user's trusted default browser profile.
-9. **Navigate by clicking first.** Prefer clicking page elements to reach target pages. URLs are a fallback. Read `references/browser-guidelines.md` before any browser operation.
+4. **Profile is a long-term prior, not current-task truth.** Current-task preferences must be resolved through the user's request, interaction, and `<skill-root>/openclaw/task-hypotheses/{task_id}.json`. Profile-derived signals enter a task as hypotheses, not facts.
+5. **Hypotheses are directly maintained by the agent.** Do not require helper scripts for hypothesis/profile maintenance. Read and edit the JSON/Markdown files directly, preserving schemas and existing entries.
+6. **No shortcuts, no early stopping.** This is a deliberately long task — the user authorized it knowing that. Do not offer partial-collection menus, stop after one platform to ask how to proceed, or rationalize early exit with "enough data" or "token efficiency." Report progress inline and keep going: "Now collecting JD, 3/6 platforms done."
+7. **Complete every platform, every data type.** Every authorized platform must be attempted unless the user explicitly skips it during login precheck. Within each platform, attempt all available data types (`purchases`, `cart`, `bought_shops`, `favorites`, `follows`, `bookmarks`, `reviews`, `content`, `footprint`) that apply to that platform. Technical failures require one retry before skipping with a recorded reason.
+8. **Profile only after full collection.** A profile built from one or two platforms causes serious bias — the same user may behave very differently across Taobao and Xiaohongshu. All platforms must be collected (or explicitly failed) before Step 3.
+9. **All web operations use agent-browser attached to the user's own Chrome.** Before any browser or internet task, read and use the `agent-browser` skill. Browser work must happen in the user's already-open, headed, regular Google Chrome session. Do not create a separate `agent-browser` profile, do not launch Chrome for Testing, and do not start a fresh automated browser profile for collection or product search.
+10. **Connect with auto-connect, not a manually launched CDP port.** Ask the user to open their normal Chrome themselves if it is not already open, then connect with `agent-browser --auto-connect ...`. The user may need to approve the connection prompt; wait and retry a few times. Do not tell the user to launch Chrome from the command line with `--remote-debugging-port`, because that often cannot attach to the user's trusted default browser profile.
+11. **Navigate by clicking first.** Prefer clicking page elements to reach target pages. URLs are a fallback. Read `references/browser-guidelines.md` before any browser operation.
 
 ---
 
 ## Data Architecture
 
-Three-layer storage plus optional cold-start prior and conversation-derived signals. Agents read the relevant layer as needed.
+Three-layer storage plus supporting files. The three layers are raw data, domain profiles, and the long-term user profile. Cold-start questionnaire data, conversation signals, task hypotheses, and event logs are supporting files, not numbered layers.
 
 ### Runtime Profile Root
 
@@ -45,13 +47,13 @@ The profile root is always stored inside this skill's own directory:
 
 `<skill-root>` means the directory containing this `SKILL.md` file. Do not resolve profile paths relative to the user's current working directory, project repository, or host-agent memory directory. When launching scripts or reading/writing profile files, use absolute paths under `<skill-root>/openclaw/` whenever possible. When a command example contains `<skill-root>`, replace it with the actual absolute skill directory before running it.
 
-### Layer 0 — Cold-Start Questionnaire (Optional)
+### Supporting File — Cold-Start Questionnaire (Optional)
 
 Path: `<skill-root>/openclaw/cold-start-questionnaire.json`
 
 Short preference questionnaire from first run via `scripts/questionnaire.py`. Captures self-reported decision style, purchase anxiety, risk tolerance, aesthetic priorities. Serves as a hypothesis starting point — behavioral data may confirm or contradict these self-reports. When they conflict, behavioral data takes precedence, but note the tension in the Analysis Memo.
 
-### Layer 0.5 — Conversation Signals
+### Supporting File — Conversation Signals
 
 Path: `<skill-root>/openclaw/conversation.json`
 
@@ -86,11 +88,29 @@ Recommended schema:
 
 Keep the file compact: merge duplicate signals, mark contradicted entries as `superseded`, and keep only recommendation-useful wording. If the user asks not to remember something, remove the signal or mark it `superseded`.
 
+### Supporting File — Task Hypotheses
+
+Path: `<skill-root>/openclaw/task-hypotheses/{task_id}.json`
+
+Current-task hypothesis workspace. Files start with an empty `hypotheses` array. After the user states a concrete task, create or update a task hypothesis file by translating the current request, relevant profile priors, relevant conversation signals, and direct interaction into scoped, editable hypotheses.
+
+Task hypotheses are the working truth for the current task. They may contain hard constraints, strong preferences, soft preferences, weak/latent signals, open questions, rejected assumptions, and per-step changes. Profile-derived preferences must be written here with `source: "profile_inference"` before they affect recommendations.
+
+Read `references/task-hypotheses.md` before creating or updating task hypotheses.
+
+### Supporting File — Profile Event Log
+
+Path: `<skill-root>/openclaw/profile-events.jsonl`
+
+Append one JSON object per meaningful preference maintenance operation: hypothesis created/updated/rejected, conversation signal created/superseded, profile updated, or hypothesis promoted to profile. This file is maintained directly by the agent; no script is required.
+
 ### Layer 1 — Raw Data
 
 Path: `<skill-root>/openclaw/raw-data/{platform}/{type}.json`
 
-One JSON per platform per data type. Most recent 100 records within the configured time range, reverse chronological. Types: `purchases`, `favorites`, `follows`, `reviews`, `content`, `footprint`. **Never load all raw data into context at once.**
+One JSON per platform per data type. Most recent 100 records within the configured time range, reverse chronological. Types: `purchases`, `cart`, `bought_shops`, `favorites`, `follows`, `bookmarks`, `reviews`, `content`, `footprint`. **Never load all raw data into context at once.**
+
+Raw-data files should use the envelope in `references/data-schemas.md` with a collection `status` (`collected`, `empty`, `partial`, `login_required`, `challenged`, `inaccessible`, or `unsupported`). Do not represent a failed collection as an empty array.
 
 ### Layer 2 — Domain Profiles
 
@@ -141,6 +161,26 @@ Record signals that can change future recommendations:
 Do not record signals that are only about the immediate task unless the user frames them as recurring. For example, "this time budget is $100" is a current-request constraint, while "I usually stay under $100 for headphones" is a reusable profile signal.
 
 If `<skill-root>/openclaw/conversation.json` does not exist, create it using the schema above. Preserve existing active signals, mark contradicted signals as `superseded`, and add the new signal with a concise recommendation implication. Do not update `<skill-root>/openclaw/user-profile.md` from conversation signals unless the user explicitly asks for a profile rebuild or profile sync.
+
+### Task Hypothesis Maintenance
+
+For recommendation or product-selection tasks, create or update a task hypothesis file before recommendation work begins. Use direct file edits only.
+
+At every major task step, review whether preferences need maintenance:
+
+1. Did the user state a new constraint, preference, dislike, ownership fact, or correction?
+2. Did the user reject a recommendation direction or reveal that an assumption was wrong?
+3. Did new evidence change a hypothesis's strength, confidence, scope, or recommendation use?
+4. Should a hypothesis remain task-local, be archived, be added to `conversation.json`, or be promoted to `user-profile.md`?
+5. Should any older profile signal be treated as stale, contradicted, or out of scope for this task?
+
+Apply these rules:
+
+- User-explicit current-task constraints override profile-derived hypotheses.
+- Only `hard_constraint` hypotheses may filter candidates. `strong_preference` and `soft_preference` rank candidates. `latent_signal` may only guide search expansion, tie-breaks, or follow-up questions.
+- Negative feedback must update the responsible hypothesis before continuing. Mark the old hypothesis `rejected`, `revised`, or `superseded`, add counter-evidence, and create a replacement hypothesis if needed.
+- Update `user-profile.md` only for durable signals: explicit long-term preferences, repeated cross-task patterns, factual ownership/status changes, or explicit corrections to the old profile.
+- If the user asks not to remember something, remove it from long-term files or mark it `superseded`; keep only task-local handling needed to finish the current request.
 
 ### Step 1 — Authorization & Setup
 
@@ -209,14 +249,19 @@ Platform file mapping:
 **Rules:**
 - Before collecting a platform, read its navigation file. Do not load unrelated platform files into context.
 - Complete all data types for one platform before moving to the next
-- Basic first (purchases, favorites, follows), then deep-dive (reviews, content, footprint)
-- After collecting each data type, immediately write to `<skill-root>/openclaw/raw-data/{platform}/{type}.json`
+- Basic first (purchases, cart, bought_shops, favorites, follows, bookmarks), then deep-dive (reviews, content, footprint). Skip data types that are not applicable to that platform only after writing a status envelope with evidence.
+- After each data-type attempt, immediately write to `<skill-root>/openclaw/raw-data/{platform}/{type}.json`. If collection is interrupted after any records were extracted, write `status: "partial"` before ending or moving on. If no records were extracted because the signed-in page is empty, write `empty`; if the type does not exist on the platform's PC web session, write `unsupported`.
 - Retain the most recent 100 records within the configured time range, reverse chronological; default range: 12 months
 - After entering a platform, locate the personal account entry (avatar, "My Account", sidebar, etc.), then navigate to sub-pages by clicking within the page
+- Re-fetch a fresh browser snapshot before every click and after every page transition. Do not reuse `@e...` refs across navigation, reload, tab switch, or long waits.
+- Do not save raw whole-page text as records. Extract only from the current main content region and active visible tab/container. If a snapshot includes hidden or stale content, use screenshot or DOM geometry to verify what is actually visible.
+- Quote all `@e...` refs and URLs with query strings in shell commands.
+- For screenshots used only to debug navigation or visibility, prefer `<skill-root>/openclaw/debug/` or a temporary directory. Do not count screenshots as profile data, and do not include them in raw-data records.
+- For platform/data-type combinations not covered by a platform file, use the closest applicable type (`content` for recent ChatGPT conversations, `bookmarks` for saved social posts, `follows` for followed accounts/shops) and write `unsupported` envelopes for only the core data types that the platform explicitly lacks or that the platform file asks you to mark.
 
 **Per-platform completion check** — after each platform:
 ```
-✓ Taobao done [1/6] — purchases ✓ | favorites ✓ | follows ✓ | reviews ✗(no entry) | content N/A | footprint ✓
+✓ Taobao done [1/6] — purchases collected | cart empty | bought_shops collected | favorites partial | follows collected | reviews collected | footprint collected
 ```
 
 **Full collection check** — after all platforms, scan `<skill-root>/openclaw/raw-data/` to confirm coverage. Go back for any overlooked platform. Only proceed to Step 3 after passing this check.
@@ -254,7 +299,7 @@ Every discovered trait must be backed by at least 2 data points. The dimensions 
 
 **4.1 Domain Profiles (Layer 2)** — For each domain with sufficient data, generate `<skill-root>/openclaw/domain-profiles/{domain}.md` per `references/domain-profile-template.md`. Includes: category/brand preferences, price sensitivity, decision factors, behavioral patterns, discovered traits, Analysis Memo (under 500 words). Skip domains with insufficient data.
 
-**4.2 Recommendation Profile (Layer 3)** — Read all domain profiles, generate `<skill-root>/openclaw/user-profile.md` per `references/profile-template.md`. Preserve basic information such as age range, gender, location/shopping context, work/lifestyle context, primary platforms, price sensitivity, risk tolerance, novelty tolerance, and aesthetic/style signals when evidence exists. Write the profile for recommendation use: ranking priorities, trade-off rules, decision patterns, search modifiers, filters, evidence preferences, duplication avoidance, explanation rules, and open questions. Do not include a long Deep Portrait. Mark inferred decision rules and keywords with evidence and confidence; do not force-fill keyword fields without support.
+**4.2 Recommendation Profile (Layer 3)** — Read all domain profiles, generate `<skill-root>/openclaw/user-profile.md` per `references/profile-template.md`. Preserve basic information such as age range, gender, location/shopping context, work/lifestyle context, primary platforms, price sensitivity, risk tolerance, novelty tolerance, and aesthetic/style signals when evidence exists. Write the profile as durable recommendation priors: ranking tendencies, trade-off tendencies, decision patterns, search modifiers, filters, evidence preferences, duplication avoidance, explanation rules, and open questions. Do not include current-task hypotheses, temporary constraints, or a long Deep Portrait. Mark inferred decision rules and keywords with evidence and confidence; do not force-fill keyword fields without support.
 
 ---
 
@@ -297,6 +342,7 @@ Downgrade: can't login → skip and note; sparse data (<5 purchases/12mo) → ba
 1. Re-execute Steps 1–4 with incremental data (append new records to front of Layer 1 files, cap at 100)
 2. Incorporate a "changes" dimension into domain profiles
 3. Append a Changelog entry to `<skill-root>/openclaw/user-profile.md`
+4. Do not merge old task hypotheses into the profile unless they satisfy the durable-signal rules in Task Hypothesis Maintenance
 
 ---
 

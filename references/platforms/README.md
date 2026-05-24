@@ -36,7 +36,7 @@ Use this sequence instead:
 
 1. Start from the platform homepage or an already opened platform page.
 2. Use `snapshot` to inspect visible controls, account entry points, menus, sidebars, and tabs.
-3. Use `click` on the visible button/link/tab that a human user would use.
+3. Use `click` on the visible button/link/tab that a human user would use, quoting the fresh ref such as `click '@e42'`.
 4. Use `wait` briefly for client-side rendering, especially after tab switches or route changes.
 5. Use `snapshot` again to confirm that the visible title, selected tab, page text, or DOM structure changed as expected.
 
@@ -47,6 +47,14 @@ Only use direct URL navigation when click-based navigation and JavaScript click 
 Many modern web apps use SPA (Single Page Application) architecture - after clicking a button, the URL may not change but the page content has already updated. For example on Xiaohongshu: after clicking "Me" in the bottom navigation bar, the URL may still be `/explore`, but the page title changes from "Xiaohongshu - Your Life Interest Community" to "Username - Xiaohongshu" and the content switches to the personal profile.
 
 **Correct approach**: After each click, re-fetch the page content (snapshot / accessibility tree) and judge success by changes in the page title, page text, or DOM structure. Do not rely solely on the URL.
+
+### Keep Refs Fresh and Extraction Scoped
+
+Element refs are only valid for the current snapshot. A ref can point to a different control after navigation or re-render. Re-snapshot before clicking, and never carry refs between pages, tabs, or long waits.
+
+Do not extract from the whole page. Right rails, footers, hidden tabs, recommendations, and modals often appear in snapshots. Limit extraction to the main content region, selected tab, current modal/detail container, or visible cards/rows. When the snapshot conflicts with what you expect, take a screenshot and use visible geometry or active-tab classes before deciding what to save.
+
+If screenshot inspection is needed, save it as a debug artifact, not as profile data. Prefer `<skill-root>/openclaw/debug/` or a temporary directory, and mention only the navigation/visibility fact it confirmed.
 
 ### Fallback for Tab Switching
 
@@ -74,6 +82,8 @@ After entering a platform, don't construct URLs from imagination (e.g., guessing
 - **Navigate by clicking first**: After entering a platform, find the personal account entry point on the page (avatar, "My Account", sidebar, etc.), then navigate to sub-pages by clicking within the page. Avoid URL jumps because they can break session state or trigger risk controls. Fallback URLs are only for when click navigation fails.
 - **Use click, wait, snapshot as the default loop**: Click the visible control, wait for rendering or route transition, then re-fetch the page snapshot to confirm success before extracting data or clicking again.
 - **Verify actions after each operation**: After each click or navigation, re-fetch the page content to confirm success. Do not rely solely on the URL - many SPA pages don't change the URL when switching content.
+- **Record collection status**: Every data type must end as `collected`, `empty`, `partial`, `login_required`, `challenged`, `inaccessible`, or `unsupported` with brief evidence. Do not treat failed collection as empty data.
+- **Write status immediately**: After each data-type attempt, write the envelope before continuing. If you extracted some records but pagination, scrolling, or a command timeout prevents completion, write `partial` with the records you already have.
 - **Try JavaScript when interaction fails**: If standard clicking doesn't work (element has no ref, clicking has no effect), use the JavaScript/evaluate workflow from the loaded `agent-browser` instructions.
 - All pages should be accessed via the PC web browser first - information density is higher.
 - If a login prompt, CAPTCHA, QR code, or 2FA appears during collection, pause for the user to complete it in the browser or choose to skip. Do not bypass it automatically.

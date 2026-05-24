@@ -7,6 +7,7 @@ Domain: `xiaohongshu.com`
 - Favorites
 - Likes
 - User-published notes
+- Profile counts and visible profile context
 
 ## Critical Pitfall: Hidden Tab DOM
 
@@ -19,8 +20,11 @@ Correct sequence for each tab:
 1. Click `笔记`, `收藏`, or `点赞`.
 2. Wait 3-5 seconds for SPA rendering.
 3. Re-fetch the accessibility snapshot.
-4. Scroll repeatedly to trigger the virtual list.
-5. Verify the active tab and visible content before extraction or emptiness judgment.
+4. If snapshot content conflicts with the expected tab, take a screenshot and verify the visual active pill.
+5. Record active-tab evidence for the status envelope: selected tab text/class, screenshot-visible active pill, or container/source marker.
+6. Extract only visible cards from the active tab container. Prefer DOM geometry (`getBoundingClientRect()`) and the main content area over page-wide text.
+7. Scroll repeatedly to trigger the virtual list.
+8. Verify the active tab and visible content before extraction or emptiness judgment.
 
 ## Navigation Path
 
@@ -29,6 +33,8 @@ Correct sequence for each tab:
 3. Key: after clicking, the URL may still be `/explore`, but the page content has switched. Confirm by the page title changing to "Username - Xiaohongshu".
 4. On the personal profile, switch content by clicking the visible tabs: `笔记`, `收藏`, `点赞`. Use normal `agent-browser click` first; if it fails, use JavaScript text-matching click. Do **not** switch tabs by manually opening `?tab=fav` or `?tab=liked` URLs - repeated direct tab URL navigation can trigger Xiaohongshu CAPTCHA/risk checks.
 5. After each tab click, wait 3-5 seconds, re-fetch the accessibility snapshot, then scroll down repeatedly to trigger the virtual list before deciding what content exists. Initial visible content may still show the previous tab until the SPA finishes rendering and the list loads.
+
+PC web may expose counts such as following, followers, and total likes/saves on the profile header. In observed sessions it did not expose a stable clickable following-list anchor. Record visible counts as profile context, but do not require a `follows.json` account list for Xiaohongshu unless a real list is visibly reachable.
 
 ## Critical Pitfall: Note Detail Risk Control
 
@@ -51,6 +57,14 @@ Useful visible-entry selectors, if a selector is needed after a fresh snapshot: 
 - Collect `笔记`, `收藏`, and `点赞` separately. Treat them as separate content sources even though they live on the same profile page. Never skip a tab based on text observed while another tab is active.
 - A successful click result does not guarantee that Xiaohongshu's client state changed. After each tab click, verify the switch before extracting data. Prefer the accessibility snapshot because it reflects visible elements; if the visible item list is unchanged after clicking, waiting, and scrolling, retry the click with the JavaScript text-match fallback from `README.md`.
 - If DOM inspection is needed, check visible state rather than page-wide text. Useful signals include the active/selected class near `.reds-tab-item`, or a feeds/waterfall container whose `getComputedStyle(el).display !== 'none'` and `offsetHeight` indicate it is visible.
-- Extract content only from the visible tab container or from the accessibility snapshot. Do not bulk-extract from `document.body.innerText`; it mixes hidden `笔记`, `收藏`, and `点赞` content.
+- Extract content only from the visible tab container or from accessibility nodes whose geometry is inside the visible main content area. Do not bulk-extract from `document.body.innerText`; it mixes hidden `笔记`, `收藏`, and `点赞` content.
+- Accessibility snapshots can still list hidden/off-screen cards from other tabs. If this happens, use a screenshot and a geometry filter. Example rule: keep card/title anchors whose bounding boxes are inside the viewport and to the right of the sidebar, and whose href/source matches the active tab (`pc_collect`, `pc_like`, or profile notes) when available.
+- For `收藏` and `点赞`, prefer records that satisfy all available signals: active tab verified, card bounding box visible inside the main grid, and URL/source markers such as `pc_collect` or `pc_like` matching the active tab. If one signal is unavailable, say so in `collection_notes` and keep the stricter visible-container filter.
 - Only record a tab as empty when all conditions are true: the tab was clicked, the switch was verified, the page rendered for 3-5 seconds, multiple scroll attempts completed, and the empty-state text is visible in the active tab's visible container or snapshot.
 - If CAPTCHA, QR login, or other risk checks appear, pause for the user or skip the platform. Do not keep refreshing, direct-opening tab URLs, or attempting to bypass the check.
+
+## Note Detail Extraction
+
+When opening a note, the background profile/feed can remain mounted and appear in the snapshot together with the detail view. Restrict detail extraction to the active detail container: visible title/body text, author, tags, posted date if visible, like/save/comment counts, and top comments if needed.
+
+Do not extract profile-grid titles from the background as if they were part of the opened note. Treat the background grid/feed as off-limits while a detail view is open. If the detail view is visually open but hard to identify in the snapshot, take a screenshot and use visible coordinates or DOM classes around the open overlay/detail panel before saving any note content.
