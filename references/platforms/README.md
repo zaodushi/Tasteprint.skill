@@ -1,6 +1,6 @@
 # Platform Navigation Reference
 
-Use this directory for platform-specific browser collection guidance. Read this `README.md` once before platform collection, then read only the files for the authorized platforms being collected.
+Use this directory for platform-specific browser collection and product-research guidance. Read this `README.md` once before platform collection or marketplace search, then read only the files for the platforms being accessed.
 
 **Core principle: Navigate like a human user. Prefer clicking buttons, links, tabs, menus, and in-page route controls. URL navigation is a last resort.** Platform UIs change frequently, hard-coded URLs can break at any time, and direct URL jumps or guessed route patterns can trigger risk-control checks. The location of the personal account entry point varies by platform (it may be called "Personal Center", an avatar, "My Account", a sidebar, etc.) - find it on the page yourself. Do not guess route URLs.
 

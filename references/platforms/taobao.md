@@ -132,10 +132,61 @@ Collect by visible date group and card. Scroll to load more. Store summary-level
 
 ## Product Search
 
-- Search from the visible Taobao/Tmall search box: click the input, type the query, and submit with the page's search button or Enter.
-- Verify that the input value or result page query matches the intended query before extracting candidates.
-- Do not construct search URLs or modify query parameters such as `q`, `keyword`, sorting, or pagination. Repeated direct URL parameter changes can trigger Taobao risk controls.
-- Change sort/filter options by clicking visible page controls. If normal clicking fails, stop or try another platform; do not fall back to URL parameter editing.
+Use this section for recommendation-time marketplace research as well as collection-time lookup.
+
+### Search Entry
+
+1. Start from the current Taobao/Tmall page or `https://www.taobao.com` in the user's regular Chrome session.
+2. Use the visible search box. Click the input, type the query, and submit with the page's `搜索` button or Enter.
+3. Verify the result by at least two signals: URL/title contains the query, the search input still shows the intended query, and the visible result cards match the query.
+
+Do not construct search URLs or modify query parameters such as `q`, `keyword`, sorting, page number, or pre-load origin. Repeated direct URL parameter changes can trigger Taobao risk controls or stale SPA states.
+
+### Result Page Extraction
+
+Taobao result cards often expose the whole card as one large link. Parse the visible card text into:
+
+- product title and variant keywords
+- price range
+- visible buyer/payment count or sales signal
+- shipping/location/service labels
+- shop name and store credibility signal if visible
+- whether the result looks promoted, if visible
+
+Ignore chat/customer-service links (`旺旺在线`), shop navigation links, `搜同款`, `收藏`, `不感兴趣`, filter chips, footer links, and recommendation sections unless the current task explicitly needs them.
+
+Refs change after sorting, filtering, lazy loading, or tab switches. Re-snapshot before every click and extract only the currently visible main result list. Do not reuse item refs from an earlier snapshot.
+
+### Sorting and Filtering
+
+Use visible controls such as `综合`, `销量`, `价格`, `区间`, `发货地`, `包邮`, `次日达`, `开票服务`, or similar filter chips. Verify by the selected tab/control and by changed visible results. The URL may not change after a successful sort.
+
+After sorting by sales or applying broad filters, re-check relevance. Taobao may broaden the result set to adjacent categories, so high sales alone is not enough evidence that the item fits the query.
+
+If clicking a control fails, retry once with a fresh snapshot or the JavaScript/evaluate workflow from `agent-browser`. If it still fails, keep the current results or use another platform. Do not fall back to URL parameter editing.
+
+### Product Detail Research
+
+Open a product by clicking the visible product title/card, not chat, shop, cart, buy, or favorite controls. Taobao often opens the detail page in a new tab; after clicking, run a tab/list or snapshot check and verify the active page by URL/title and visible product title.
+
+Do not strip, rewrite, or manually construct item URLs from `id=` unless no visible click path works. Detail URLs include tracking/session parameters; editing them can increase risk-control friction.
+
+On the detail page, collect from bounded sections:
+
+- title, current price, shop name, and store credibility
+- SKU/variant options and default selection
+- delivery, service, invoice, return, and availability text
+- review count/summary and a few concrete recent review signals when needed
+- `参数信息` for brand/model/version/material/compatibility
+- `图文详情` for specifications, usage constraints, wiring notes, compatibility, FAQ, or warnings
+
+Some useful detail sections load only after scrolling. Scroll in bounded passes, re-snapshot after each pass, and stop once `参数信息`, `图文详情`, review summary, and key specs have been inspected or the page stops adding relevant content. Do not dump the whole page text as product evidence.
+
+Do not click `加入购物车`, `立即购买`, `收藏`, `客服`, `进店`, quantity controls, address controls, coupons, or promotion buttons unless the user explicitly asks. SKU options may change price/stock; click them only when the recommendation depends on comparing variants, and never change quantity or cart state.
+
+### Risk-Control Notes
+
+Prefer human-like navigation: visible search, visible sort/filter, bounded scroll, then detail click. Avoid rapid repeated refreshes, direct URL parameter edits, many near-identical searches in a row, and opening many item pages at once. If a login prompt, CAPTCHA, slider, QR check, or suspicious-activity page appears, pause or skip Taobao; do not try to bypass it.
 
 ## Completion Notes
 

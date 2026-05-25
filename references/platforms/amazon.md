@@ -74,6 +74,65 @@ Labels vary by marketplace. Examples:
 
 Use visible navigation and current-domain relative links. If a country/region selector is visible, do not change it unless the user explicitly asks.
 
+## Product Search
+
+Use this section for recommendation-time marketplace research as well as collection-time lookup.
+
+### Search Entry
+
+1. Start from the user's current Amazon regional marketplace. Record the actual domain plus visible context such as delivery country, currency, language, and account state when it matters.
+2. Use the visible Amazon search box and submit with the `Go`/search button or Enter. Use the category dropdown only through visible controls when the category materially matters.
+3. Verify the result by at least two signals: URL contains `/s?k=...`, the page title/search heading matches the query, the search input still shows the query, and visible result cards match the query.
+
+Do not hand-edit Amazon query parameters such as `k`, `s`, `rh`, `page`, `qid`, `sprefix`, or marketplace paths. Amazon changes these by region/session, and guessed URL edits can produce stale or riskier pages.
+
+### Result Page Extraction
+
+Prefer extracting product cards from `div[data-component-type="s-search-result"]` when using DOM evaluation. For each candidate, capture:
+
+- ASIN from `data-asin`
+- title
+- product URL from the first visible product link or a link containing `/dp/` or `/gp/product/`
+- price
+- rating and review count
+- delivery/availability snippet if visible
+- sponsored/promoted flag
+- seller/store signal if visible
+
+Search results contain nav links, filters, brand modules, personalized rows, browsing history, sponsored carousels, and `Add to cart` buttons. Ignore these unless the current task explicitly needs them. Personalized browsing-history sections are not search candidates.
+
+Sponsored results can be considered, but mark them as sponsored and do not let sponsored-only evidence dominate ranking.
+
+### Sorting and Filtering
+
+Use the visible sort dropdown and filter links only. The sort dropdown may expose options such as `Featured`, `Price: Low to High`, `Price: High to Low`, `Avg. Customer Review`, `Newest Arrivals`, and `Best Sellers`.
+
+After changing sort or filters, verify by the selected dropdown/filter label, the search heading, and changed result cards. The URL may change, but URL change alone is not enough evidence. Do not hand-edit `s=`, `rh=`, or `page=` parameters.
+
+## Product Detail Research
+
+Open a product by clicking the visible product title/link, not `Add to cart`, `Buy Now`, quantity controls, list buttons, sponsored ads, or comparison widgets. Amazon usually opens the detail page in the same tab; use browser Back to return to results when needed. Verify detail pages by URL containing `/dp/` or `/gp/product/` and by a visible product title.
+
+Useful DOM anchors on many Amazon detail pages:
+
+- `#productTitle` for title
+- `.a-price .a-offscreen` for the visible price
+- `#bylineInfo` for brand/store
+- `#feature-bullets li span.a-list-item` for key bullets
+- `#ASIN` or `input[name=ASIN]` for ASIN
+- `#availability` for stock state
+- `#merchant-info` for ships-from/sold-by text
+- `#poExpander` or `#productOverview_feature_div` for product overview rows
+- `#productDetails_techSpec_section_1` and `#productDetails_detailBullets_sections1` for technical details
+
+Collect concrete product facts, compatibility constraints, included accessories, seller/fulfillment, availability, and review quality signals. Use the review count, rating, customer-says/aspect summaries, and a few top review themes when needed. Avoid treating recommendations, "frequently bought together", sponsored carousels, or browsing-history blocks as product evidence.
+
+Do not click `Add to cart`, `Buy Now`, `Add all 3 to Cart`, `Add to List`, quantity selectors, coupon claim buttons, subscription/auto-buy controls, prechecked frequently-bought-together checkboxes, `Helpful`, `Report`, or seller contact flows. A `Read more` expander inside product description/reviews is acceptable only when needed to reveal already visible text and it does not mutate account/cart/list state.
+
+## Risk-Control Notes
+
+Stay within the normal marketplace session. Avoid rapid repeated searches, direct URL parameter editing, opening many product pages at once, repeated refreshes, marketplace/region switching, or interacting with account-changing controls. If sign-in, OTP, CAPTCHA, suspicious-activity, or robot-check pages appear, pause for the user or skip Amazon; do not attempt to bypass them.
+
 ## Completion Notes
 
 Amazon is highly login-dependent. If the user is not signed in, it is usually correct to stop after recording `login_required` for orders and lists. Do not downgrade this to `empty`.

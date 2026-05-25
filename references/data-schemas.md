@@ -2,6 +2,46 @@
 
 Field definitions for each data type collected per platform. All files are written to `<skill-root>/openclaw/raw-data/{platform}/{type}.json`.
 
+Read this file before writing or rewriting any raw-data JSON file. Also use it as the storage map for the profile data architecture.
+
+---
+
+## Storage Overview
+
+The runtime profile root is always inside the skill directory:
+
+`<skill-root>/openclaw/`
+
+Do not resolve profile paths relative to the user's current project, shell working directory, or host-agent memory directory.
+
+Supporting files:
+
+| File | Purpose |
+|------|---------|
+| `openclaw/cold-start-questionnaire.json` | Optional cold-start prior from the questionnaire |
+| `openclaw/platform-consent.json` | Authorized platforms and data range |
+| `openclaw/conversation.json` | Explicit reusable preference facts from chat |
+| `openclaw/task-hypotheses/{task_id}.json` | Current-task assumptions and constraints |
+| `openclaw/profile-events.jsonl` | Compact event log for meaningful maintenance operations |
+
+Layered profile files:
+
+| Layer | Path | Purpose |
+|-------|------|---------|
+| Raw data | `openclaw/raw-data/{platform}/{type}.json` | Per-platform records and collection status |
+| Domain profiles | `openclaw/domain-profiles/{domain}.md` | Domain-level analysis by ecommerce/content/social |
+| User profile | `openclaw/user-profile.md` | Cross-platform durable recommendation priors |
+
+Domain profile mapping:
+
+| Domain File | Covered Platforms |
+|-------------|-------------------|
+| `ecommerce.md` | Taobao/Tmall, JD, Amazon, Shopee, Douyin shopping |
+| `content.md` | Xiaohongshu, Douyin content, TikTok, Bilibili, YouTube |
+| `social.md` | Facebook, X, LinkedIn, ChatGPT |
+
+Use `references/domain-profile-template.md` and `references/profile-template.md` for profile outputs.
+
 ---
 
 ## File Envelope and Collection Status

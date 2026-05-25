@@ -1,8 +1,12 @@
 # Task Hypotheses
 
+Read this file before creating or updating a task hypothesis file, before using profile-derived priors in a product recommendation, and after negative user feedback on a recommendation.
+
 Task hypotheses are the current task's editable preference workspace. They keep short-lived assumptions out of `user-profile.md` while letting the agent revise its reasoning as the user responds.
 
 Do not use scripts to maintain this file. Read and edit the JSON directly.
+
+Profile-derived signals enter a recommendation task as hypotheses, not facts. Write them with `source: "profile_inference"` before they affect filtering, ranking, or explanation.
 
 ## File Location
 

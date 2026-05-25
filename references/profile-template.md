@@ -17,7 +17,7 @@ This file is the top-level long-term profile for product recommendation agents. 
 5. **Do not overfit keywords.** List keyword modifiers and caution terms only when useful. If evidence is insufficient for a field, write `Insufficient evidence` or omit the item. Never force-fill keyword lists.
 6. **Prefer recommendation actions over personality prose.** Translate insights into search modifiers, ranking priorities, hard filters, soft caution signals, and explanation rules.
 7. **Keep uncertainty visible.** If evidence suggests but does not prove a preference or dislike, phrase it as a possible tendency and explain what would confirm it.
-8. **Avoid unsupported demographic stereotypes.** Age, gender, job, and location may inform context, but do not infer product preferences from demographics alone.
+8. **Handle demographic and presentation signals as evidence, not taboos.** Age, gender, job, location, body/fit context, and presentation/style cues may be inferred when the evidence is relevant and explicit enough for recommendations. Product categories and style signals can be weak evidence, especially when repeated across purchases, saves, authored posts, fit notes, sizing, or self-description. Mark confidence and scope clearly. Do not turn weak demographic or style inferences into hard filters, and do not infer product preferences from demographics alone.
 9. **Prefer feature-level preferences over product-level preferences.** Do not write "likes product X" when the useful signal is "prefers feature Y / avoids feature Z." Mention products only as evidence, ownership, or duplication-avoidance facts.
 10. **Exclude current-task hypotheses.** Temporary budgets, one-off priorities, and in-task corrections belong in `<skill-root>/openclaw/task-hypotheses/{task_id}.json`. Promote them here only when they are durable: explicit long-term preference, repeated cross-task pattern, ownership/status fact, or correction to the old profile.
 11. **Profile-derived signals must be re-resolved per task.** A future recommendation agent should copy relevant profile priors into task hypotheses with `source: "profile_inference"` before using them for filtering, ranking, or explanation.
@@ -28,8 +28,8 @@ This file is the top-level long-term profile for product recommendation agents. 
 
 - **Age range**: {{age_range}}  
   Evidence: {{age_evidence}}
-- **Gender**: {{gender}}  
-  Evidence: {{gender_evidence}}
+- **Gender / presentation context**: {{gender_or_presentation_context}}
+  Evidence and confidence: {{gender_presentation_evidence}}
 - **Location / shopping context**: {{location_or_market_context}}  
   Evidence: {{location_evidence}}
 - **Work / lifestyle context**: {{work_lifestyle_context}}  
@@ -139,6 +139,10 @@ Use these as query expansion hints only when relevant. Do not force-fill fields 
 
 <!--
   List common assumptions that should not be inferred from the current evidence.
+  Do not write blanket rules like "do not infer gender from style records" when style,
+  sizing, fit, self-description, or authored content provides relevant evidence. Instead,
+  record a scoped, confidence-labeled gender/presentation context in Basic Information
+  or leave the field as insufficient evidence.
   This prevents future recommendation agents from inventing preferences.
 -->
 
