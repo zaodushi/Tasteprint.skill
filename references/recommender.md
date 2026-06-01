@@ -4,7 +4,7 @@ Use this workflow for product recommendation requests after routing from `SKILL.
 
 ## Principles
 
-1. Use the profile and conversation signals as internal guidance. Do not reveal or summarize the full user profile.
+1. Use the profile and conversation signals as recommendation guidance, but do not proactively reveal or summarize the full user profile during recommendations. If the user explicitly asks to manage their profile, help them open `<skill-root>/openclaw/` or delete the requested profile data according to their request.
 2. Prefer a small set of genuinely suitable products over a padded list of generic bestsellers.
 3. Search before recommending unless the user explicitly asks for general advice without live product lookup.
 4. Product search and product research are browser tasks: use `agent-browser` connected to the user's Chrome. Do not use generic web search as a shortcut.

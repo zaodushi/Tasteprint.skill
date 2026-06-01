@@ -12,7 +12,7 @@ Do not load all raw data into context at once. Read Layer 1 JSON files one at a 
 - Domain profile template: `references/domain-profile-template.md`
 - User profile template: `references/profile-template.md`
 
-Cold-start answers are hypotheses, not ground truth. Let behavioral data confirm, refine, or contradict them. When user self-description conflicts with behavioral data, follow the user and note the tension in the internal analysis memo.
+Cold-start answers are conservative hypotheses, not ground truth. Before interpreting `cold-start-questionnaire.json`, follow the `Questionnaire Interpretation` rules in `references/questionnaire-and-consent.md`. If the file contains `construct_map`, answer `tags`, or `unanswered`, use them to create low-confidence questionnaire hypotheses and then confirm, refine, scope, or reject them with behavioral data. Promote a questionnaire-derived rule into the profile only when it has supporting behavior, explicit user confirmation, or clear response-format relevance such as Q6. When user self-description conflicts with behavioral data, follow the user and note the tension in the internal analysis memo.
 
 ## Analysis Passes
 

@@ -38,6 +38,13 @@ body{
 .main{max-width:560px;margin:0 auto;padding:20px 20px 80px}
 .card{background:#fff;border-radius:16px;padding:32px 28px;box-shadow:0 1px 3px rgba(0,0,0,0.06),0 4px 12px rgba(0,0,0,0.04)}
 .card.fade-in{animation:fadeIn 0.3s ease}
+.card-nav{display:flex;align-items:center;justify-content:space-between;margin:-10px 0 14px}
+.nav-icon{
+  width:36px;height:36px;border:1px solid #e1ded7;border-radius:50%;background:#fff;
+  color:#666;font-size:20px;line-height:1;cursor:pointer;transition:all 0.15s;
+}
+.nav-icon:hover{border-color:#3d8b84;color:#2f6f69;background:#f5faf9}
+.nav-spacer{width:36px;height:36px;display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .q-text{font-size:19px;font-weight:600;line-height:1.5;margin-bottom:24px;color:#1a1a1a}
 .q-sub{font-size:14px;color:#999;margin-top:-16px;margin-bottom:24px}
@@ -83,7 +90,16 @@ body{
 .intro-desc{font-size:15px;color:#666;line-height:1.7;margin-bottom:28px}
 .intro-time{display:inline-block;background:#f0efeb;padding:6px 16px;border-radius:20px;font-size:13px;color:#888;margin-bottom:28px}
 .platform-help{font-size:14px;color:#777;line-height:1.6;margin:-12px 0 18px}
+.preset-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.preset-btn{
+  border:1px solid #d8d5ce;background:#faf9f7;color:#555;border-radius:999px;
+  padding:7px 11px;font-size:13px;cursor:pointer;transition:all 0.15s;
+}
+.preset-btn:hover{border-color:#3d8b84;color:#2f6f69;background:#f5faf9}
+.platform-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.platform-grid .option-btn{margin-bottom:0;padding:11px 12px}
 .platform-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:18px}
+@media (max-width:520px){.platform-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -116,105 +132,135 @@ const TIME_RANGES = [
   {id:24, label:'最近 24 个月'}
 ];
 
+const PLATFORM_PRESETS = [
+  {id:'shopping', label:'常见购物', ids:['taobao','jd','amazon','shopee']},
+  {id:'content', label:'内容 / 种草', ids:['xiaohongshu','douyin','tiktok','bilibili','youtube']},
+  {id:'social', label:'社交 / 职业', ids:['facebook','x','linkedin']},
+  {id:'all', label:'全选', ids:PLATFORMS.map(p => p.id)}
+];
+
+const QUESTIONNAIRE_META = {
+  version: 'lit-lite-2026-06',
+  mode: 'cold_start_micro_questionnaire',
+  design_note: 'A short preference-elicitation interview. Answers are self-reported priors to corroborate against behavior history, not psychometric scores.',
+  literature_basis: [
+    {
+      id: 'CSI',
+      citation: 'Sproles & Kendall (1986), Consumer Styles Inventory, Journal of Consumer Affairs, doi:10.1111/j.1745-6606.1986.tb00382.x',
+      use: 'Decision-style cues: quality, value/price, brand loyalty, novelty, impulse, and overchoice.'
+    },
+    {
+      id: 'TCV_PERVAL',
+      citation: 'Sheth, Newman & Gross (1991), Theory of Consumption Values, Journal of Business Research, doi:10.1016/0148-2963(91)90050-8; Sweeney & Soutar (2001), PERVAL, Journal of Retailing, doi:10.1016/S0022-4359(01)00041-0',
+      use: 'Value cues: functional, price/value, emotional, social, epistemic, and ethical/contextual value.'
+    },
+    {
+      id: 'ABC',
+      citation: 'Attitude-Behavior-Context model in consumer and sustainability behavior research.',
+      use: 'Context cues: recipient, price tier, category, risk, and situation can moderate observed behavior.'
+    },
+    {
+      id: 'RECSYS_COLD_START',
+      citation: 'Rashid et al. (2002), Getting to know you: Learning new user preferences in recommender systems; active-learning cold-start literature.',
+      use: 'Ask a few high-information questions to reduce user effort while improving initial recommendations.'
+    }
+  ]
+};
+
 const Q = {
   q1: {
-    text: '过去一年，你的网购大致是哪种情况？',
+    text: '过去一年，你网购时更常是在替谁做决定？',
+    sub: '帮助区分“自己的偏好”和“替别人买”的历史记录',
+    construct: 'purchase_context',
+    basis: ['ABC', 'behavior_history_reconciliation'],
+    evidence_use: 'Use this to avoid turning gift, family, or work purchases into personal taste without support.',
     options: [
-      {id:'self_only', code:'A', text:'几乎都是给自己买'},
-      {id:'mostly_self_family', code:'B', text:'自己买为主，偶尔为家人 / 伴侣'},
-      {id:'often_family_partner', code:'C', text:'经常需要为家人 / 伴侣购买'},
-      {id:'often_gifting', code:'D', text:'经常需要给朋友 / 同事 / 客户挑选礼物'}
-    ]
-  },
-  q1_1: {
-    text: '主要送礼对象关系？',
-    options: [
-      {id:'elders', code:'A', text:'长辈'},
-      {id:'peers', code:'B', text:'同辈'},
-      {id:'juniors', code:'C', text:'晚辈'},
-      {id:'business', code:'D', text:'商务'},
-      {id:'mixed', code:'E', text:'混合'}
+      {id:'mostly_self', code:'A', text:'主要给自己买', tags:['context:self_use']},
+      {id:'self_plus_household', code:'B', text:'自己为主，也常替家人 / 伴侣买', tags:['context:self_use','context:household']},
+      {id:'often_for_others', code:'C', text:'经常替别人挑：家人、朋友或礼物', tags:['context:recipient_mix','context:gifting']},
+      {id:'depends_on_task', code:'D', text:'场景差异很大，推荐时最好先问用途 / 对象', tags:['context:conditional','agent:ask_recipient']}
     ]
   },
   q2: {
-    text: '挑一件 500 元以上的非必需品，你的决策习惯更像？',
+    text: '面对 500 元以上、不是刚需的东西，你通常怎么做决定？',
+    construct: 'decision_style',
+    basis: ['CSI'],
+    evidence_use: 'Cross-check against browsing depth, favorites-to-purchase conversion, price checks, brand repeat, and time-to-buy.',
     options: [
-      {id:'maximizer', code:'A', text:'必须比较到找到“最佳选择”才下单'},
-      {id:'satisficer', code:'B', text:'找到“足够好的”就行'},
-      {id:'impulsive', code:'C', text:'看上眼就下单，不太比较'},
-      {id:'category_dependent', code:'D', text:'视品类而定（电子产品仔细，其他随便）'}
+      {id:'quality_first', code:'A', text:'先看质量 / 可靠性，愿意多比较', tags:['csi:quality_conscious','csi:perfectionistic']},
+      {id:'value_first', code:'B', text:'先看性价比 / 促销，觉得值才买', tags:['csi:price_value_conscious']},
+      {id:'trusted_brand_first', code:'C', text:'偏向熟悉品牌或常买店铺', tags:['csi:habitual','csi:brand_loyal']},
+      {id:'novelty_design_first', code:'D', text:'新鲜、有设计感或被种草会明显加分', tags:['csi:novelty_fashion','csi:recreational']},
+      {id:'quick_impulse', code:'E', text:'看中就快下单，不想研究太久', tags:['csi:impulsive','effort:low']},
+      {id:'overchoice_shortlist', code:'F', text:'选择太多会累，希望先缩到少数几个', tags:['csi:confused_by_overchoice','agent:shortlist']}
     ]
   },
   q3: {
-    text: '决定要不要买之前，你最常依赖哪种信息？',
+    text: '买前最能改变你判断的证据是？',
     sub: '选最常用的一项',
+    construct: 'evidence_preference',
+    basis: ['information_search', 'RECSYS_COLD_START'],
+    evidence_use: 'Compare with review reading, saved evaluations, creator follows, support/return checks, and price-history behavior.',
     options: [
-      {id:'product_specs', code:'A', text:'商品详情页的参数 / 规格 / 成分'},
-      {id:'user_reviews', code:'B', text:'真实用户的评论和打分'},
-      {id:'kol_reviews', code:'C', text:'测评博主 / KOL / 达人内容'},
-      {id:'word_of_mouth', code:'D', text:'朋友、家人的口碑'},
-      {id:'price_history', code:'E', text:'价格历史 / 促销节点'}
+      {id:'specs_materials', code:'A', text:'参数、材质、成分、规格', tags:['evidence:specs','evidence:functional']},
+      {id:'user_reviews', code:'B', text:'普通用户评论、追评、差评', tags:['evidence:user_reviews','risk:social_proof']},
+      {id:'expert_kol_reviews', code:'C', text:'专业测评 / KOL / 教程', tags:['evidence:expert_or_creator']},
+      {id:'word_of_mouth', code:'D', text:'朋友或家人的实际体验', tags:['evidence:word_of_mouth','context:social']},
+      {id:'price_after_sales', code:'E', text:'价格走势、历史低价、售后规则', tags:['evidence:price_history','risk:after_sales']}
     ]
   },
   q4: {
-    text: '对你不熟悉的新品类或新品牌，你更倾向？',
+    text: '什么会让你觉得一件商品“很值得”？',
+    construct: 'consumption_value',
+    basis: ['TCV_PERVAL'],
+    evidence_use: 'Use as a value prior, then verify through attributes of purchased/saved products and review language.',
     options: [
-      {id:'early_adopter', code:'A', text:'愿意做尝鲜的那批人'},
-      {id:'wait_for_reputation', code:'B', text:'等口碑稳定再考虑'},
-      {id:'familiar_brands', code:'C', text:'倾向继续用熟悉的牌子'},
-      {id:'try_if_cheap', code:'D', text:'价格够低就愿意试'}
-    ]
-  },
-  q4_1: {
-    text: '哪些品类最愿意尝鲜？',
-    sub: '多选最多 3 项',
-    multiple: true,
-    max: 3,
-    options: [
-      {id:'electronics', code:'A', text:'3C'},
-      {id:'fashion', code:'B', text:'时尚'},
-      {id:'beauty', code:'C', text:'美妆'},
-      {id:'food_beverage', code:'D', text:'食品饮料'},
-      {id:'home', code:'E', text:'家居'},
-      {id:'sports_outdoor', code:'F', text:'运动户外'},
-      {id:'other', code:'G', text:'其他'}
+      {id:'functional_reliable', code:'A', text:'好用耐用，解决问题省心', tags:['value:functional','value:quality_performance']},
+      {id:'money_well_spent', code:'B', text:'同样预算买得更划算', tags:['value:price_value']},
+      {id:'emotional_aesthetic', code:'C', text:'外观、手感、氛围让我喜欢', tags:['value:emotional','value:aesthetic']},
+      {id:'social_fit', code:'D', text:'符合身份、场合，或送礼体面', tags:['value:social','context:occasion']},
+      {id:'learn_or_try_new', code:'E', text:'带来新知识、新体验或新玩法', tags:['value:epistemic','novelty:curiosity']},
+      {id:'ethical_friendly', code:'F', text:'环保，或成分 / 产地 / 劳动更友好', tags:['value:ethical','value:social_responsibility']}
     ]
   },
   q5: {
-    text: '购物时，哪种感受对你最有吸引力？',
+    text: '遇到不熟悉的新品牌或新品类，你更接近？',
+    construct: 'risk_and_novelty_context',
+    basis: ['ABC', 'TCV_PERVAL', 'CSI'],
+    evidence_use: 'Check whether novelty varies by category, price, warranty, review density, and existing brand loyalty.',
     options: [
-      {id:'self_expression', code:'A', text:'这件东西很独特，能表达“我是谁”'},
-      {id:'reliable_safe', code:'B', text:'这件东西稳妥、可靠、不容易出错'},
-      {id:'achievement_status', code:'C', text:'这件东西有档次 / 让我有成就感'},
-      {id:'ethical_friendly', code:'D', text:'这件东西对环境、工人或动物友好'}
+      {id:'cheap_can_try', code:'A', text:'便宜小额可以试，大额会谨慎', tags:['risk:price_tiered','context:budget_sensitive']},
+      {id:'wait_for_reviews', code:'B', text:'等评价稳定、售后清楚再买', tags:['risk:averse','evidence:user_reviews']},
+      {id:'pain_point_match', code:'C', text:'如果痛点刚好匹配，我愿意尝鲜', tags:['novelty:need_driven','value:functional']},
+      {id:'familiar_unless_better', code:'D', text:'除非明显更好，否则继续买熟悉的', tags:['risk:status_quo','csi:habitual']},
+      {id:'category_dependent', code:'E', text:'这很看品类，推荐时最好先问我', tags:['context:category_dependent','agent:ask_category']}
     ]
   },
   q6: {
-    text: '如果这个 AI 助手将来帮你购物，你希望它？',
+    text: '让 AI 帮你推荐时，你希望默认怎么呈现？',
+    construct: 'assistant_interaction_preference',
+    basis: ['RECSYS_COLD_START', 'choice_overload'],
+    evidence_use: 'This is mainly an interface preference; use it directly unless the user corrects it.',
     options: [
-      {id:'auto_order', code:'A', text:'直接帮我下单，过程懒得看'},
-      {id:'top3_choose', code:'B', text:'给我 Top 3 推荐，我来选'},
-      {id:'detailed_compare', code:'C', text:'给我详细对比 / 多个维度，我自己研究'},
-      {id:'depends_price_category', code:'D', text:'视价位 / 品类而定（小额自动，大额我来定）'}
+      {id:'one_best_safe', code:'A', text:'直接给 1 个最稳选择和理由', tags:['agent:one_best','effort:low','explanation:brief']},
+      {id:'top3_choose', code:'B', text:'给 Top 3，各自适合谁', tags:['agent:top3','explanation:moderate']},
+      {id:'comparison_table', code:'C', text:'给对比表，我自己研究', tags:['agent:compare_table','explanation:detailed']},
+      {id:'ask_context_first', code:'D', text:'先问预算、用途、对象，再推荐', tags:['agent:ask_context','context:important']},
+      {id:'depends_price', code:'E', text:'小额可快推，大额必须解释取舍', tags:['agent:price_tiered','explanation:tradeoffs']}
     ]
   }
 };
 
 // ── State ──────────────────────────────────────────────────────
 let answers = {};
-let flow = ['q1','q2','q3','q4','q5','q6'];
+let flow = Object.keys(Q);
 let platformSelection = [];
 let dataRangeMonths = 12;
 let step = -2;
 let backToSummary = false;
 
 function buildFlow() {
-  const base = ['q1'];
-  if (answers.q1 && answers.q1.id === 'often_gifting') base.push('q1_1');
-  base.push('q2','q3','q4');
-  if (answers.q4 && answers.q4.id === 'early_adopter') base.push('q4_1');
-  base.push('q5','q6');
-  flow = base;
+  flow = Object.keys(Q);
 }
 
 function progress(ratio) {
@@ -223,6 +269,93 @@ function progress(ratio) {
 
 // ── Rendering ──────────────────────────────────────────────────
 const box = () => document.getElementById('container');
+
+function addCardNav(card, opts) {
+  const nav = document.createElement('div');
+  nav.className = 'card-nav';
+
+  if (opts && opts.back) {
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'nav-icon';
+    back.innerHTML = '&#8592;';
+    back.title = '返回上一页';
+    back.setAttribute('aria-label', '返回上一页');
+    back.onclick = opts.back;
+    nav.appendChild(back);
+  } else {
+    const spacer = document.createElement('span');
+    spacer.className = 'nav-spacer';
+    nav.appendChild(spacer);
+  }
+
+  if (opts && opts.skip) {
+    const skip = document.createElement('button');
+    skip.type = 'button';
+    skip.className = 'nav-icon';
+    skip.innerHTML = '&#8594;';
+    skip.title = opts.skipTitle || '跳过';
+    skip.setAttribute('aria-label', opts.skipTitle || '跳过');
+    skip.onclick = opts.skip;
+    nav.appendChild(skip);
+  } else {
+    const spacer = document.createElement('span');
+    spacer.className = 'nav-spacer';
+    nav.appendChild(spacer);
+  }
+
+  card.appendChild(nav);
+}
+
+function goBack() {
+  if (backToSummary) {
+    backToSummary = false;
+    showSummary();
+    return;
+  }
+  if (step === -2) {
+    showIntro();
+    return;
+  }
+  if (step === -1) {
+    step = -2;
+    showStep();
+    return;
+  }
+  if (step === 0) {
+    step = -1;
+    showStep();
+    return;
+  }
+  if (step > 0) {
+    step--;
+    showStep();
+  }
+}
+
+function skipCurrent() {
+  if (step === -1) {
+    if (backToSummary) {
+      backToSummary = false;
+      showSummary();
+    } else {
+      step = 0;
+      showStep();
+    }
+    return;
+  }
+
+  if (step >= 0 && step < flow.length) {
+    delete answers[flow[step]];
+    if (backToSummary) {
+      backToSummary = false;
+      showSummary();
+    } else {
+      step++;
+      showStep();
+    }
+  }
+}
 
 function showIntro() {
   progress(0);
@@ -233,8 +366,8 @@ function showIntro() {
     '<div class="intro-center">' +
     '<div style="font-size:36px;margin-bottom:16px">🛒</div>' +
     '<div class="intro-title">消费偏好小问卷</div>' +
-    '<div class="intro-desc">帮助我们更好地了解你的购物习惯，<br>以便提供更精准的个性化推荐。<br>请先选择授权平台，再完成 6 道偏好题。</div>' +
-    '<div class="intro-time">约 90 秒</div><br><br>' +
+    '<div class="intro-desc">先选授权平台和时间范围，<br>再完成 6 个快选题。<br>回答会和历史数据互相验证，不会单独当成结论。</div>' +
+    '<div class="intro-time">约 60 秒</div><br><br>' +
     '<button class="btn-primary" id="startBtn" style="padding:14px 48px;font-size:16px">开始</button>' +
     '</div>';
   box().appendChild(card);
@@ -254,6 +387,7 @@ function showStep() {
   box().innerHTML = '';
   const card = document.createElement('div');
   card.className = 'card fade-in';
+  addCardNav(card, {back: goBack, skip: skipCurrent, skipTitle: '跳过本题'});
 
   const h = document.createElement('h2');
   h.className = 'q-text';
@@ -293,7 +427,7 @@ function showStep() {
             alert('最多选择 ' + q.max + ' 项');
             return;
           }
-          answers[qid] = current.concat([{id:opt.id, code:opt.code, label:opt.code + '. ' + opt.text}]);
+          answers[qid] = current.concat([{id:opt.id, code:opt.code, label:opt.code + '. ' + opt.text, tags:opt.tags || []}]);
           btn.classList.add('selected');
         }
         return;
@@ -301,8 +435,8 @@ function showStep() {
 
       document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected','prev-sel'));
       btn.classList.add('selected');
-      answers[qid] = {id:opt.id, code:opt.code, label:opt.code + '. ' + opt.text};
-      if (qid === 'q1' || qid === 'q4' || qid === 'q6') buildFlow();
+      answers[qid] = {id:opt.id, code:opt.code, label:opt.code + '. ' + opt.text, tags:opt.tags || []};
+      buildFlow();
       setTimeout(() => {
         if (backToSummary) { backToSummary = false; showSummary(); }
         else { step++; showStep(); }
@@ -332,11 +466,19 @@ function showStep() {
   box().appendChild(card);
 }
 
+function syncPlatformButtons() {
+  document.querySelectorAll('[data-platform-id]').forEach(btn => {
+    const id = btn.getAttribute('data-platform-id');
+    btn.classList.toggle('selected', platformSelection.includes(id));
+  });
+}
+
 function showPlatformSelection() {
   progress(1 / (flow.length + 3));
   box().innerHTML = '';
   const card = document.createElement('div');
   card.className = 'card fade-in';
+  addCardNav(card, {back: goBack});
 
   const h = document.createElement('h2');
   h.className = 'q-text';
@@ -348,9 +490,34 @@ function showPlatformSelection() {
   help.textContent = '请选择你愿意授权的平台。之后只会尝试这些平台；如果某个平台没有登录，系统会再问你是登录还是跳过。';
   card.appendChild(help);
 
+  const presets = document.createElement('div');
+  presets.className = 'preset-row';
+  PLATFORM_PRESETS.forEach(preset => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn';
+    btn.textContent = preset.label;
+    btn.onclick = () => {
+      platformSelection = Array.from(new Set(platformSelection.concat(preset.ids)));
+      syncPlatformButtons();
+    };
+    presets.appendChild(btn);
+  });
+  const clear = document.createElement('button');
+  clear.className = 'preset-btn';
+  clear.textContent = '清空';
+  clear.onclick = () => {
+    platformSelection = [];
+    syncPlatformButtons();
+  };
+  presets.appendChild(clear);
+  card.appendChild(presets);
+
+  const grid = document.createElement('div');
+  grid.className = 'platform-grid';
   PLATFORMS.forEach(platform => {
     const btn = document.createElement('button');
     btn.className = 'option-btn' + (platformSelection.includes(platform.id) ? ' selected' : '');
+    btn.setAttribute('data-platform-id', platform.id);
     btn.textContent = platform.label;
     btn.onclick = () => {
       if (platformSelection.includes(platform.id)) {
@@ -361,8 +528,9 @@ function showPlatformSelection() {
         btn.classList.add('selected');
       }
     };
-    card.appendChild(btn);
+    grid.appendChild(btn);
   });
+  card.appendChild(grid);
 
   const acts = document.createElement('div');
   acts.className = 'platform-actions';
@@ -389,6 +557,7 @@ function showTimeRangeSelection() {
   box().innerHTML = '';
   const card = document.createElement('div');
   card.className = 'card fade-in';
+  addCardNav(card, {back: goBack, skip: skipCurrent, skipTitle: '使用默认时间范围并继续'});
 
   const h = document.createElement('h2');
   h.className = 'q-text';
@@ -517,9 +686,18 @@ function showSummary() {
 async function doSubmit() {
   const out = {};
   const unanswered = [];
+  const constructMap = {};
 
   flow.forEach(qid => {
     const key = qid.toUpperCase().replace('_', '.');
+    const q = Q[qid];
+    constructMap[key] = {
+      question_id: qid,
+      question_text: q.text,
+      construct: q.construct,
+      basis: q.basis,
+      evidence_use: q.evidence_use
+    };
 
     const a = answers[qid];
     if (!a || (Array.isArray(a) && a.length === 0)) {
@@ -527,19 +705,21 @@ async function doSubmit() {
     } else if (typeof a === 'string') {
       out[key] = a;
     } else if (Array.isArray(a)) {
-      out[key] = a.map(item => ({id: item.id, code: item.code, label: item.label}));
+      out[key] = a.map(item => ({id: item.id, code: item.code, label: item.label, tags: item.tags || []}));
     } else {
-      out[key] = {id: a.id, code: a.code, label: a.label};
+      out[key] = {id: a.id, code: a.code, label: a.label, tags: a.tags || []};
     }
   });
 
   const payload = {
+    questionnaire_meta: QUESTIONNAIRE_META,
     authorized_platforms: platformSelection,
     data_range_months: dataRangeMonths,
     branch_triggers: {
-      'Q1.1': flow.includes('q1_1'),
-      'Q4.1': flow.includes('q4_1')
+      'Q1.1': false,
+      'Q4.1': false
     },
+    construct_map: constructMap,
     answers: out,
     unanswered: unanswered
   };
@@ -726,7 +906,8 @@ def main():
             'authorized_platforms': result.get('authorized_platforms', []),
             'data_range_months': result.get('data_range_months', 12),
             'last_updated': datetime.now().date().isoformat(),
-            'source': 'cold-start-questionnaire'
+            'source': 'cold-start-questionnaire',
+            'questionnaire_version': result.get('questionnaire_meta', {}).get('version')
         }
 
         out_dir = os.path.dirname(args.output)

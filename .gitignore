@@ -5,5 +5,8 @@ __pycache__/
 # Default user profile/runtime data generated while using the skill.
 openclaw/
 
+# Local-only research, testing, and study notes.
+docs/
+
 # Local-only evaluation notes and fixtures.
 tests/

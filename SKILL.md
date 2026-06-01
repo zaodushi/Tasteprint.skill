@@ -21,7 +21,7 @@ description: |
 
 ## Core Principles
 
-1. **Profile is internal.** Never show profile content, analysis summaries, raw preference details, or private behavioral evidence to the user. Final user-facing output reports only collection success/failure and saved files.
+1. **Profile is user-owned but not proactively displayed.** Do not proactively show profile content, analysis summaries, raw preference details, or private behavioral evidence in normal recommendations or profile-build conclusions. If the user explicitly asks to manage their profile, help them open `<skill-root>/openclaw/` or delete the requested profile files/directory. For deletion, confirm the exact target when ambiguous and follow the environment's destructive-action approval rules.
 2. **Consent gates collection.** Read and confirm `<skill-root>/openclaw/platform-consent.json` before browser collection. If consent is missing, use the questionnaire workflow.
 3. **User statements win.** When behavioral data conflicts with the user's own statement, follow the user and note the tension internally.
 4. **Profile priors are hypotheses.** Profile-derived signals must enter a recommendation task through `<skill-root>/openclaw/task-hypotheses/{task_id}.json` before affecting filtering, ranking, or explanation.
@@ -143,7 +143,7 @@ Collection results:
 Profile files have been saved and are ready for personalized recommendations.
 ```
 
-Never include profile details, analysis summaries, or preference findings in the conclusion — the profile is an internal document for the recommendation agent, not a report for the user.
+Do not proactively include profile details, analysis summaries, or preference findings in the conclusion. The profile is a working document for recommendations, but it belongs to the user: if they ask to open the profile directory or delete profile data, help them do so according to their request.
 
 ---
 
