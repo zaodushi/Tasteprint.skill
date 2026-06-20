@@ -4,15 +4,15 @@ Use this workflow for product recommendation requests after routing from `SKILL.
 
 ## Principles
 
-1. Use the profile and conversation signals as recommendation guidance, but do not proactively reveal or summarize the full user profile during recommendations. If the user explicitly asks to manage their profile, help them open `<skill-root>/openclaw/` or delete the requested profile data according to their request.
+1. Use the profile and conversation signals as recommendation guidance, but do not proactively reveal or summarize the full user profile during recommendations. If the user explicitly asks to manage their profile, help them open `<skill-root>/.tasteprint/` or delete the requested profile data according to their request.
 2. Prefer a small set of genuinely suitable products over a padded list of generic bestsellers.
 3. Search before recommending unless the user explicitly asks for general advice without live product lookup.
 4. Product search and product research are browser tasks: use `agent-browser` connected to the user's Chrome. Do not use generic web search as a shortcut.
 5. Treat top-ranked marketplace results as ad-influenced. Inspect enough candidates to choose deliberately.
 6. Do not recommend products already present in the user's purchases, cart, favorites, or closely related ownership history when that history is available.
-7. If the top-level profile or `<skill-root>/openclaw/conversation.json` suggests the user may already own, recently bought, added to cart, favorited, or researched related products/categories, verify the concrete records in lower layers when available before recommending.
+7. If the top-level profile or `<skill-root>/.tasteprint/conversation.json` suggests the user may already own, recently bought, added to cart, favorited, or researched related products/categories, verify the concrete records in lower layers when available before recommending.
 8. Treat active conversation signals as the freshest durable explicit input. If they conflict with older profile inferences, follow the conversation signal and keep the conflict internal.
-9. Treat `<skill-root>/openclaw/user-profile.md` as a prior, not current-task truth. Convert relevant profile signals into task hypotheses before using them.
+9. Treat `<skill-root>/.tasteprint/user-profile.md` as a prior, not current-task truth. Convert relevant profile signals into task hypotheses before using them.
 10. User corrections and current-task statements override profile-derived hypotheses. Update the task hypothesis file before continuing after negative feedback.
 
 ## Recommendation Quality Constraints
@@ -27,11 +27,11 @@ Apply these as ranking principles, not rigid cutoffs:
 ## Workflow
 
 1. **Anchor the request**: identify product category, use case, budget, constraints, and country/platform context. If a missing constraint can materially change the answer, ask one short question; otherwise make a reasonable assumption and state it.
-2. **Read preference context**: read `references/task-hypotheses.md`, then read `<skill-root>/openclaw/user-profile.md` if it exists, then read `<skill-root>/openclaw/conversation.json` if it exists. Treat missing files as empty.
-3. **Create or update task hypotheses**: create `<skill-root>/openclaw/task-hypotheses/{task_id}.json` if needed with an empty `hypotheses` array, then directly edit it with current-task information. Convert relevant profile priors to hypotheses with `source: "profile_inference"`. Convert relevant active conversation signals to hypotheses with `source: "conversation_signal"`. Convert current user statements to hypotheses with `source: "user_explicit"`.
+2. **Read preference context**: read `references/task-hypotheses.md`, then read `<skill-root>/.tasteprint/user-profile.md` if it exists, then read `<skill-root>/.tasteprint/conversation.json` if it exists. Treat missing files as empty.
+3. **Create or update task hypotheses**: create `<skill-root>/.tasteprint/task-hypotheses/{task_id}.json` if needed with an empty `hypotheses` array, then directly edit it with current-task information. Convert relevant profile priors to hypotheses with `source: "profile_inference"`. Convert relevant active conversation signals to hypotheses with `source: "conversation_signal"`. Convert current user statements to hypotheses with `source: "user_explicit"`.
 4. **Resolve preference strength**: split active hypotheses into `hard_constraint`, `strong_preference`, `soft_preference`, and `latent_signal`. Only `hard_constraint` may filter candidates. Use `strong_preference` and `soft_preference` for ranking. Use `latent_signal` only for search expansion, tie-breaks, or follow-up questions.
 5. **Ask when necessary**: if a missing or weakly inferred dimension would materially change the recommendation, ask one short question before searching. Record the answer in the task hypothesis file. Do not ask about low-impact unknowns.
-6. **Apply conversation signals**: filter `<skill-root>/openclaw/conversation.json` to `status: active` signals. Prioritize signals whose category, domain, item, attribute, or recommendation implication is relevant to the current request. Ignore `temporary` signals unless they match the current request context. If no signals are relevant, continue without mentioning the file.
+6. **Apply conversation signals**: filter `<skill-root>/.tasteprint/conversation.json` to `status: active` signals. Prioritize signals whose category, domain, item, attribute, or recommendation implication is relevant to the current request. Ignore `temporary` signals unless they match the current request context. If no signals are relevant, continue without mentioning the file.
 7. **Drill down when related consumption is indicated**: if the top-level profile, active conversation signals, or active task hypotheses mention relevant prior purchases, cart items, owned items, favorite categories, recent research, duplication avoidance, or category-specific decision patterns, read the relevant Layer 2 domain profile and then inspect the relevant Layer 1 raw data files one at a time when available to find concrete records. Use these records as recommendation evidence.
 8. **Generate search queries**: combine the product keyword with current hard constraints, user-explicit preferences, and relevant soft/latent modifiers such as use case, budget, risk concerns, style, skin type, size, compatibility, or "review"/"comparison".
 9. **Maintenance checkpoint**: before collecting candidates, update the task hypothesis file if request understanding or query planning changed any hypothesis.
@@ -48,7 +48,7 @@ Apply these as ranking principles, not rigid cutoffs:
 
 ## Related Consumption Drill-Down
 
-Use this when `<skill-root>/openclaw/user-profile.md`, `<skill-root>/openclaw/conversation.json`, or active task hypotheses signal possible related consumption. Triggers include:
+Use this when `<skill-root>/.tasteprint/user-profile.md`, `<skill-root>/.tasteprint/conversation.json`, or active task hypotheses signal possible related consumption. Triggers include:
 
 - `Duplication and Ownership Avoidance` lists a related item/category.
 - `Category Decision Map` includes the requested category or an adjacent one.
@@ -59,8 +59,8 @@ Use this when `<skill-root>/openclaw/user-profile.md`, `<skill-root>/openclaw/co
 
 Required sequence:
 
-1. Read only the relevant Layer 2 file in `<skill-root>/openclaw/domain-profiles/` to understand the category-level pattern.
-2. Locate the likely Layer 1 files under `<skill-root>/openclaw/raw-data/{platform}/`, prioritizing `purchases`, `cart`, `favorites`, `bought_shops`, `bookmarks`, `reviews`, and then `footprint` or content records if useful.
+1. Read only the relevant Layer 2 file in `<skill-root>/.tasteprint/domain-profiles/` to understand the category-level pattern.
+2. Locate the likely Layer 1 files under `<skill-root>/.tasteprint/raw-data/{platform}/`, prioritizing `purchases`, `cart`, `favorites`, `bought_shops`, `bookmarks`, `reviews`, and then `footprint` or content records if useful.
 3. Read raw data files one at a time. Do not load all raw data into context.
 4. Extract concrete related records: product/note title, brand, platform, date if available, price if available, action type (purchased/in cart/favorited/bookmarked/reviewed/viewed/saved), and why it matters.
 5. Use the records to decide whether to avoid duplicates, recommend refills/accessories, suggest upgrades/replacements, or treat past behavior as evidence for ranking.
@@ -69,7 +69,7 @@ If the top-level profile only vaguely hints at related consumption and lower lay
 
 ## Task Hypothesis Maintenance
 
-Maintain `<skill-root>/openclaw/task-hypotheses/{task_id}.json` directly while recommending. Do not use a script.
+Maintain `<skill-root>/.tasteprint/task-hypotheses/{task_id}.json` directly while recommending. Do not use a script.
 
 Minimum checkpoints:
 
@@ -130,7 +130,7 @@ Field guidance:
 - `matched_preferences`: why this product fits the user's known or stated preferences.
 - `task_hypothesis_fit`: active task hypotheses that affect filtering or ranking. Include the hypothesis id and whether it is a hard constraint, strong preference, soft preference, or latent signal.
 - `prior_consumption_evidence`: concrete lower-layer records that affect the recommendation, such as "recently bought similar sunscreen, avoid duplicate", "same chip is currently in cart", or "favorited several compact travel versions". Keep this internal unless the user asks for detail.
-- `conversation_signal_fit`: active `<skill-root>/openclaw/conversation.json` signals that affect ranking, such as explicit dislikes, ownership, or recurring constraints. Keep this concise and internal unless directly useful to explain the recommendation.
+- `conversation_signal_fit`: active `<skill-root>/.tasteprint/conversation.json` signals that affect ranking, such as explicit dislikes, ownership, or recurring constraints. Keep this concise and internal unless directly useful to explain the recommendation.
 - `risks_or_concerns`: reasons it might disappoint this user.
 - `evidence_notes`: where the important claims came from, such as detail page, reviews, professional review, or social post.
 

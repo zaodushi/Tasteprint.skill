@@ -4,9 +4,9 @@ Read this file before launching the questionnaire, creating platform consent, or
 
 ## Files
 
-- Cold-start questionnaire: `<skill-root>/openclaw/cold-start-questionnaire.json`
-- Platform consent: `<skill-root>/openclaw/platform-consent.json`
-- In-progress marker: `<skill-root>/openclaw/.questionnaire-in-progress.json`
+- Cold-start questionnaire: `<skill-root>/.tasteprint/cold-start-questionnaire.json`
+- Platform consent: `<skill-root>/.tasteprint/platform-consent.json`
+- In-progress marker: `<skill-root>/.tasteprint/.questionnaire-in-progress.json`
 
 The questionnaire asks the user to select authorized platforms and data range first, then asks cold-start preference questions.
 

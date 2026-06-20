@@ -1,6 +1,6 @@
 # Conversation Signals
 
-Read this file before editing `<skill-root>/openclaw/conversation.json`.
+Read this file before editing `<skill-root>/.tasteprint/conversation.json`.
 
 Use conversation signals only for explicit, recommendation-relevant facts the user volunteers during normal chat. Do not launch browser collection or the questionnaire for this path.
 
@@ -21,9 +21,9 @@ Do not store general chat transcripts, fleeting task details, private/sensitive 
 
 ## File Location
 
-Path: `<skill-root>/openclaw/conversation.json`
+Path: `<skill-root>/.tasteprint/conversation.json`
 
-This file is an overlay for future recommendations, not a replacement for `<skill-root>/openclaw/user-profile.md`. Do not sync it into the profile unless the user explicitly asks for a rebuild/sync or the signal satisfies durable profile-update rules during a profile update.
+This file is an overlay for future recommendations, not a replacement for `<skill-root>/.tasteprint/user-profile.md`. Do not sync it into the profile unless the user explicitly asks for a rebuild/sync or the signal satisfies durable profile-update rules during a profile update.
 
 ## Schema
 
@@ -62,7 +62,7 @@ If the file does not exist, create it:
 
 ## Event Log
 
-For meaningful changes, append one compact JSON line to `<skill-root>/openclaw/profile-events.jsonl`.
+For meaningful changes, append one compact JSON line to `<skill-root>/.tasteprint/profile-events.jsonl`.
 
 Examples:
 

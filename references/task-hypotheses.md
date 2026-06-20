@@ -10,7 +10,7 @@ Profile-derived signals enter a recommendation task as hypotheses, not facts. Wr
 
 ## File Location
 
-Path: `<skill-root>/openclaw/task-hypotheses/{task_id}.json`
+Path: `<skill-root>/.tasteprint/task-hypotheses/{task_id}.json`
 
 Use a short, stable task id such as `task-20260518-phone` or `task-20260518-desk-chair`. If the user continues the same recommendation task, reuse the existing file. If the user changes to a different product/category, create a new file.
 
@@ -138,7 +138,7 @@ Do not continue recommending from the old direction after negative feedback.
 
 ## Event Log
 
-For meaningful changes, append one JSON object to `<skill-root>/openclaw/profile-events.jsonl`:
+For meaningful changes, append one JSON object to `<skill-root>/.tasteprint/profile-events.jsonl`:
 
 ```json
 {"timestamp":"2026-01-01T00:00:00+08:00","event_type":"hypothesis_rejected","target":"task-YYYYMMDD-category/hyp-001","reason":"User said camera is not important for this phone purchase."}

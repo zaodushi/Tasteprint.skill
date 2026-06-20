@@ -54,7 +54,7 @@ Element refs are only valid for the current snapshot. A ref can point to a diffe
 
 Do not extract from the whole page. Right rails, footers, hidden tabs, recommendations, and modals often appear in snapshots. Limit extraction to the main content region, selected tab, current modal/detail container, or visible cards/rows. When the snapshot conflicts with what you expect, take a screenshot and use visible geometry or active-tab classes before deciding what to save.
 
-If screenshot inspection is needed, save it as a debug artifact, not as profile data. Prefer `<skill-root>/openclaw/debug/` or a temporary directory, and mention only the navigation/visibility fact it confirmed.
+If screenshot inspection is needed, save it as a debug artifact, not as profile data. Prefer `<skill-root>/.tasteprint/debug/` or a temporary directory, and mention only the navigation/visibility fact it confirmed.
 
 ### Fallback for Tab Switching
 

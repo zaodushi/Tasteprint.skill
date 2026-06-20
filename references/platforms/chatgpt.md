@@ -20,6 +20,6 @@ ChatGPT is a social/domain signal source for this skill, but it is not an e-comm
 
 ## Collection Notes
 
-- Store extracted conversations in `openclaw/raw-data/chatgpt/content.json`.
+- Store extracted conversations in `.tasteprint/raw-data/chatgpt/content.json`.
 - Keep records concise: title, topic, short conclusion or preference-relevant takeaway, date if visible, and source URL if safe.
 - Do not save entire private conversations as raw dumps. Extract recommendation-relevant signals only.

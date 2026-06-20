@@ -1,7 +1,7 @@
 # User Recommendation Profile (Layer 3)
 
 > Generated at: {{datetime}}
-> Covered domains: {{domains}} (detailed domain profiles in `<skill-root>/openclaw/domain-profiles/`)
+> Covered domains: {{domains}} (detailed domain profiles in `<skill-root>/.tasteprint/domain-profiles/`)
 > Data time range: {{date_range}}
 
 This file is the top-level long-term profile for product recommendation agents. Treat it as a durable prior, not as current-task truth. Preserve basic user information, but write every recommendation-relevant inference as an actionable rule with evidence, scope, and confidence. Do not include current-task hypotheses or a long "Deep Portrait" narrative.
@@ -19,7 +19,7 @@ This file is the top-level long-term profile for product recommendation agents. 
 7. **Keep uncertainty visible.** If evidence suggests but does not prove a preference or dislike, phrase it as a possible tendency and explain what would confirm it.
 8. **Handle demographic and presentation signals as evidence, not taboos.** Age, gender, job, location, body/fit context, and presentation/style cues may be inferred when the evidence is relevant and explicit enough for recommendations. Product categories and style signals can be weak evidence, especially when repeated across purchases, saves, authored posts, fit notes, sizing, or self-description. Mark confidence and scope clearly. Do not turn weak demographic or style inferences into hard filters, and do not infer product preferences from demographics alone.
 9. **Prefer feature-level preferences over product-level preferences.** Do not write "likes product X" when the useful signal is "prefers feature Y / avoids feature Z." Mention products only as evidence, ownership, or duplication-avoidance facts.
-10. **Exclude current-task hypotheses.** Temporary budgets, one-off priorities, and in-task corrections belong in `<skill-root>/openclaw/task-hypotheses/{task_id}.json`. Promote them here only when they are durable: explicit long-term preference, repeated cross-task pattern, ownership/status fact, or correction to the old profile.
+10. **Exclude current-task hypotheses.** Temporary budgets, one-off priorities, and in-task corrections belong in `<skill-root>/.tasteprint/task-hypotheses/{task_id}.json`. Promote them here only when they are durable: explicit long-term preference, repeated cross-task pattern, ownership/status fact, or correction to the old profile.
 11. **Profile-derived signals must be re-resolved per task.** A future recommendation agent should copy relevant profile priors into task hypotheses with `source: "profile_inference"` before using them for filtering, ranking, or explanation.
 
 ---

@@ -6,9 +6,9 @@ Do not load all raw data into context at once. Read Layer 1 JSON files one at a 
 
 ## Inputs
 
-- Raw data: `<skill-root>/openclaw/raw-data/{platform}/{type}.json`
-- Cold-start prior: `<skill-root>/openclaw/cold-start-questionnaire.json`, if present
-- Conversation overlay: `<skill-root>/openclaw/conversation.json`, if relevant
+- Raw data: `<skill-root>/.tasteprint/raw-data/{platform}/{type}.json`
+- Cold-start prior: `<skill-root>/.tasteprint/cold-start-questionnaire.json`, if present
+- Conversation overlay: `<skill-root>/.tasteprint/conversation.json`, if relevant
 - Domain profile template: `references/domain-profile-template.md`
 - User profile template: `references/profile-template.md`
 
@@ -52,13 +52,13 @@ Before writing profiles, organize conclusions as concise internal notes. Keep ev
 
 ## Domain Profiles
 
-For each domain with sufficient data, generate `<skill-root>/openclaw/domain-profiles/{domain}.md` using `references/domain-profile-template.md`.
+For each domain with sufficient data, generate `<skill-root>/.tasteprint/domain-profiles/{domain}.md` using `references/domain-profile-template.md`.
 
 Include category/brand preferences, price sensitivity, decision factors, behavioral patterns, discovered traits, and an Analysis Memo under 500 words. Skip domains with insufficient data.
 
 ## Cross-Platform User Profile
 
-Read all domain profiles, then generate `<skill-root>/openclaw/user-profile.md` using `references/profile-template.md`.
+Read all domain profiles, then generate `<skill-root>/.tasteprint/user-profile.md` using `references/profile-template.md`.
 
 Write the profile as durable recommendation priors:
 

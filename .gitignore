@@ -1,9 +1,32 @@
 .DS_Store
+._*
 __pycache__/
 *.py[cod]
+*$py.class
+
+# Python/local tooling caches.
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Local environment and scratch files.
+.env
+.env.local
+.env.*.local
+*.log
+*.tmp
+tmp/
+temp/
 
 # Default user profile/runtime data generated while using the skill.
-openclaw/
+.tasteprint/
+
+# Local-only research/evaluation helper scripts.
+scripts/resque_survey.py
 
 # Local-only research, testing, and study notes.
 docs/

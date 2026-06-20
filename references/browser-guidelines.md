@@ -28,7 +28,7 @@ agent-browser --auto-connect <command>
 
 The user owns the browser session. The user must open their normal Google Chrome themselves, using the same profile they normally use for the authorized platforms. Do not launch Chrome for the user from the command line as the default path; a command-line-launched browser may fail to attach to the trusted default profile or may force a different data directory.
 
-Do not create, edit, or rely on `~/.agent-browser/config.json` `profile` settings for this skill. Do not launch a dedicated profile such as `user-preference-profiler`. A new profile lacks the user's normal cookies, device trust, extensions, and browsing reputation, which can cause login challenges, CAPTCHA, QR-code loops, or platform risk-control blocks.
+Do not create, edit, or rely on `~/.agent-browser/config.json` `profile` settings for this skill. Do not launch a dedicated profile such as `tasteprint`. A new profile lacks the user's normal cookies, device trust, extensions, and browsing reputation, which can cause login challenges, CAPTCHA, QR-code loops, or platform risk-control blocks.
 
 If Chrome is not open, ask the user to open their regular Chrome from their usual launcher and keep it available. Do not provide a `--remote-debugging-port` command as the normal instruction. Use a CDP port only as an explicit lower-trust fallback if the user asks for it and accepts that it may not preserve login trust.
 
@@ -119,7 +119,7 @@ When accessibility snapshots include hidden or off-screen nodes, use visual conf
 
 Logs and progress updates should be privacy-light. Do not paste addresses, phone numbers, pickup codes, full order numbers, or full raw page dumps into user-facing updates. Raw local JSON files may preserve necessary source fields, but summaries should redact or omit PII.
 
-Debug screenshots are allowed when they are needed to resolve a visibility or navigation ambiguity. Prefer storing them under `<skill-root>/openclaw/debug/` or a temporary directory, name them by platform and issue, and never treat them as raw profile records. If a screenshot may contain sensitive page content, mention only that it was used for verification; do not quote or display its sensitive contents in the final response.
+Debug screenshots are allowed when they are needed to resolve a visibility or navigation ambiguity. Prefer storing them under `<skill-root>/.tasteprint/debug/` or a temporary directory, name them by platform and issue, and never treat them as raw profile records. If a screenshot may contain sensitive page content, mention only that it was used for verification; do not quote or display its sensitive contents in the final response.
 
 ---
 

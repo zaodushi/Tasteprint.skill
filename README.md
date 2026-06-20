@@ -1,189 +1,108 @@
-# User Preference Profiler
+# Tasteprint.skill
 
-This skill builds and maintains a preference profile for personalized product recommendations. It combines explicit user input, authorized platform data, conversation signals, and task-specific recommendation context.
+Tasteprint is a local-first Agent Skill that helps AI assistants remember what you actually like, avoid recommending things you already own, and turn messy shopping/content signals into better product recommendations.
 
-The profile is designed to support better recommendations without treating past behavior as absolute truth. Long-term profile signals are used as priors, while each recommendation request gets its own task-level assumptions and constraints.
+It is built for recommendation tasks where generic "best of" lists are not good enough: gifts, gear, fashion, desk setups, travel kits, skincare, electronics, home upgrades, and any category where taste, constraints, evidence, and prior purchases matter.
 
-## What It Does
+## Why Tasteprint
 
-- Collects preference-relevant signals from authorized shopping, content, and social platforms.
-- Records user-provided preferences, ownership, purchases, dislikes, and avoidance rules from conversation.
-- Converts raw behavior into domain profiles and a long-term user profile.
-- Uses the profile cautiously during product recommendations through task hypotheses.
-- Helps avoid duplicate recommendations when prior purchases, cart items, favorites, or owned products are known.
+Most recommendation prompts start from zero every time. Tasteprint gives the agent a durable but cautious preference layer:
 
-## When To Use It
+- remembers explicit preferences from conversation, such as likes, dislikes, owned items, avoid rules, budget habits, and evidence preferences;
+- builds a profile from user-authorized shopping, content, social, and ChatGPT signals;
+- keeps raw evidence separate from profile summaries;
+- converts long-term profile signals into task-specific hypotheses before using them;
+- avoids duplicate recommendations when prior purchases, cart items, favorites, or owned products are known;
+- keeps profile data local under `.tasteprint/`, which is ignored by git.
 
-Use this skill when the user:
+## Quick Start
 
-- Asks for a product recommendation, comparison, or shopping decision.
-- Wants to build, update, inspect, or delete their preference profile.
-- Shares reusable recommendation facts, such as "I like linen shirts", "do not recommend leather", or "I already bought this".
+Install the skill into your Codex skills directory:
 
-If `openclaw/user-profile.md` already exists, recommendations can use it immediately. Data collection is only needed when no profile exists, the user asks to build one, or the user asks to update it.
+```bash
+mkdir -p ~/.codex/skills
+git clone https://github.com/zaodushi/Tasteprint.skill.git ~/.codex/skills/tasteprint
+```
 
-## Core Approach
+Then ask your agent something that should trigger Tasteprint:
 
-### Layered Profile Data
+```text
+Build my Tasteprint profile.
+```
 
-All runtime profile data lives under `openclaw/` inside this skill directory.
+```text
+Help me pick a quiet mechanical keyboard for work.
+```
+
+```text
+Remember that I trust long-term reviews more than influencer posts.
+```
+
+If no profile exists yet, Tasteprint can start with a short local questionnaire. Browser-based collection is optional and requires explicit platform authorization.
+
+## What It Can Do
+
+| Use case | What Tasteprint does |
+| --- | --- |
+| Product recommendation | Reads the profile, creates task hypotheses, researches candidates, and ranks by fit, evidence, risk, and trade-offs. |
+| Conversation memory | Stores durable recommendation facts in `.tasteprint/conversation.json` without launching browser collection. |
+| Profile building | Collects authorized platform signals, writes raw status envelopes, synthesizes domain profiles, then creates `.tasteprint/user-profile.md`. |
+| Profile maintenance | Updates, syncs, inspects, or deletes profile data when the user asks. |
+| Duplicate avoidance | Checks lower-layer records before recommending items the user may already own, have bought, carted, or favorited. |
+
+## Example Triggers
+
+Tasteprint should be used when the user asks things like:
+
+- "What laptop stand should I buy?"
+- "Find me a birthday gift for someone who likes coffee and travel."
+- "Compare these headphones and pick the safer one."
+- "Build my user profile."
+- "Analyze my shopping habits."
+- "I already own AirPods Pro, do not recommend another pair."
+- "I usually avoid leather."
+- "I no longer use Nespresso."
+- "Remember that I prefer comparison tables for expensive items."
+
+## Privacy Model
+
+Tasteprint is designed around user-owned local profile data.
+
+- Runtime data is stored under `.tasteprint/` inside the skill directory.
+- `.tasteprint/` is gitignored by default and should not be committed.
+- The agent should not proactively show raw behavioral data or full profile details in normal recommendations.
+- Browser collection requires explicit consent in `.tasteprint/platform-consent.json`.
+- Login, CAPTCHA, QR login, 2FA, OTP, and security checks are user actions. The agent should not bypass them.
+- The user can ask to inspect or delete profile files at any time.
+
+## Supported Signal Sources
+
+Tasteprint includes platform guidance for:
+
+- Shopping: Taobao/Tmall, JD, Amazon, Shopee
+- Content and social: Xiaohongshu, Douyin, TikTok, Bilibili, YouTube, X, Facebook, LinkedIn
+- Conversation/research: ChatGPT
+
+Not every platform exposes every data type on desktop web. Tasteprint records explicit statuses such as `collected`, `empty`, `partial`, `login_required`, `challenged`, `inaccessible`, or `unsupported` so future recommendation work can distinguish missing data from real absence.
+
+## How It Works
+
+Tasteprint uses layered profile data:
 
 | Layer | Path | Purpose |
 | --- | --- | --- |
-| Raw data | `openclaw/raw-data/{platform}/{type}.json` | Per-platform records and collection status |
-| Domain profiles | `openclaw/domain-profiles/{domain}.md` | Domain-level summaries for ecommerce, content, and social data |
-| User profile | `openclaw/user-profile.md` | Durable recommendation priors |
-| Conversation signals | `openclaw/conversation.json` | Explicit reusable preference facts from chat |
-| Task hypotheses | `openclaw/task-hypotheses/{task_id}.json` | Current-task constraints and assumptions |
+| Raw data | `.tasteprint/raw-data/{platform}/{type}.json` | Per-platform records and collection status |
+| Domain profiles | `.tasteprint/domain-profiles/{domain}.md` | Summaries for ecommerce, content, and social signals |
+| User profile | `.tasteprint/user-profile.md` | Durable recommendation priors |
+| Conversation signals | `.tasteprint/conversation.json` | Explicit reusable facts from chat |
+| Task hypotheses | `.tasteprint/task-hypotheses/{task_id}.json` | Current-task assumptions and constraints |
 
-The long-term profile is not used directly as a recommendation result. Relevant profile signals must first be copied into a task hypothesis file before they affect filtering, ranking, or explanations.
+The user profile is not treated as truth. Before a recommendation, relevant profile signals are copied into a task hypothesis file, scoped to the current product category, and separated into hard constraints, strong preferences, soft preferences, and weak signals.
 
-### User-Owned Profile Data
-
-Profile files are working documents for recommendations, but they belong to the user.
-
-- Do not proactively display the full profile, raw behavioral evidence, or analysis details during normal recommendations.
-- If the user asks to inspect their profile, help them open the `openclaw/` directory or the requested profile file.
-- If the user asks to delete profile data, delete the requested file or directory after resolving any ambiguity and following destructive-action approval rules.
-- Keep progress updates and summaries privacy-light; avoid exposing addresses, phone numbers, full order numbers, and other sensitive details.
-
-### Consent-Gated Collection
-
-Platform collection requires explicit user authorization. Consent and cold-start answers are stored in:
-
-- `openclaw/platform-consent.json`
-- `openclaw/cold-start-questionnaire.json`
-
-If either file is missing, run the local questionnaire:
-
-```bash
-python <skill-root>/scripts/questionnaire.py
-```
-
-The questionnaire asks the user to choose authorized platforms, select a data range, and answer a short set of cold-start preference questions. These answers are treated as hypotheses, not facts.
-
-### Browser Collection
-
-Browser-based collection uses the user's existing regular Chrome session through `agent-browser --auto-connect`. Collection should behave like normal human browsing:
-
-- Use the user's trusted Chrome profile.
-- Check login state before collection.
-- Let the user handle login, CAPTCHA, QR login, 2FA, and security checks.
-- Prefer visible clicks, tabs, menus, and in-page controls over guessed URLs.
-- Verify page state after every navigation or click.
-- Extract only the visible main content for the current data type.
-
-## Workflow
-
-### Step 0: Route The Request
-
-Check `openclaw/user-profile.md`.
-
-- Recommendation request with an existing profile: use the recommendation workflow.
-- Recommendation request without a profile: ask whether to build a profile first or recommend without one.
-- Build or update request: start authorization and collection.
-- Explicit reusable preference in conversation: update `openclaw/conversation.json` without browser collection.
-
-### Step 1: Authorization And Setup
-
-Read `references/questionnaire-and-consent.md`.
-
-Use existing non-empty consent and questionnaire files when available. If required files are missing, launch the questionnaire once and wait for the user to complete it.
-
-After consent is available, show the authorized platforms and data range for confirmation.
-
-### Step 2: Login Precheck
-
-Read `references/browser-guidelines.md`, then connect to the user's Chrome with:
-
-```bash
-agent-browser --auto-connect snapshot -i
-```
-
-For each authorized platform, check whether the user is logged in. If not, leave the login page open and ask the user to log in or skip that platform.
-
-### Step 3: Platform Collection
-
-Before collection, read:
-
-- `references/data-schemas.md`
-- `references/platforms/README.md`
-- The relevant platform file under `references/platforms/`
-
-Common data types include:
-
-- `purchases`
-- `cart`
-- `bought_shops`
-- `favorites`
-- `follows`
-- `bookmarks`
-- `reviews`
-- `content`
-- `footprint`
-
-After each data-type attempt, immediately write a status envelope to:
+## Repository Structure
 
 ```text
-openclaw/raw-data/{platform}/{type}.json
-```
-
-Allowed statuses are:
-
-- `collected`
-- `empty`
-- `partial`
-- `login_required`
-- `challenged`
-- `inaccessible`
-- `unsupported`
-
-This makes it clear whether a page was truly empty, partially collected, inaccessible, or blocked by login/security requirements.
-
-### Step 4: Analysis And Profile Synthesis
-
-After every authorized platform has either been collected or explicitly failed, read `references/profile-analysis.md`.
-
-Analysis should look for:
-
-- Cross-platform consistency and contradictions.
-- Same-category trade-offs.
-- Price, brand, feature, material, design, reliability, and evidence preferences.
-- Favorites-to-purchase conversion.
-- Differences between content interest and actual purchases.
-- Timeline shifts and repeat-purchase patterns.
-
-Generate:
-
-- `openclaw/domain-profiles/{domain}.md`
-- `openclaw/user-profile.md`
-
-### Step 5: Recommendations
-
-Before a recommendation, read:
-
-- `references/task-hypotheses.md`
-- `references/recommender.md`
-- `openclaw/user-profile.md`, if present
-- `openclaw/conversation.json`, if present
-
-Recommendation flow:
-
-1. Identify the category, use case, budget, constraints, and market context.
-2. Create or update a task hypothesis file.
-3. Convert relevant profile and conversation signals into task hypotheses.
-4. Separate hard constraints, strong preferences, soft preferences, and weak signals.
-5. Research real candidates using the authorized browser workflow.
-6. Filter hard mismatches, duplicates, low-credibility products, and avoid-list conflicts.
-7. Rank by fit, evidence quality, risk, availability, and trade-offs.
-8. Return a small set of genuinely suitable recommendations.
-
-If the user gives negative feedback, update or reject the responsible task hypothesis before continuing.
-
-## Directory Structure
-
-```text
-user-preference-profiler/
+tasteprint/
 ├── SKILL.md
 ├── README.md
 ├── scripts/
@@ -201,12 +120,32 @@ user-preference-profiler/
     └── platforms/
 ```
 
-`SKILL.md` is the entry point and routing guide. Detailed rules live in `references/` and are loaded only when relevant. `scripts/questionnaire.py` provides the local cold-start questionnaire. `openclaw/` is generated at runtime.
+`SKILL.md` is the entry point. Detailed workflow rules live in `references/` and are loaded only when relevant. `scripts/questionnaire.py` runs the local cold-start questionnaire and uses only the Python standard library.
 
-## Maintenance Notes
+## Requirements
 
-- Keep `SKILL.md` concise and use it mainly for routing and core principles.
-- Put detailed workflows, schemas, and platform rules in `references/`.
-- When adding a platform, add `references/platforms/{platform}.md` and update `references/platforms/README.md`.
-- When changing data schemas or statuses, update `references/data-schemas.md` and any related collection instructions.
-- Keep profile handling user-owned: do not proactively expose profile contents, but support inspection and deletion when requested.
+- Codex or another Agent Skills-compatible assistant
+- Python 3 for the local questionnaire
+- `agent-browser` for browser-based platform collection and marketplace research
+- A normal user-controlled Chrome session when browser collection is enabled
+
+## What Tasteprint Is Not
+
+- It is not a cloud profile service.
+- It is not a scraper that bypasses platform security.
+- It is not a personality test or demographic classifier.
+- It is not meant to dump private browsing or chat history into prompts.
+
+Tasteprint should preserve useful recommendation signals while keeping uncertainty, consent, and user control visible.
+
+## Contributing
+
+Useful contributions include:
+
+- new platform references under `references/platforms/`;
+- safer extraction rules for platform UI changes;
+- better profile templates that reduce over-inference;
+- test fixtures that use synthetic data only;
+- improvements to the local questionnaire.
+
+Do not include real `.tasteprint/` data, account identifiers, order details, addresses, screenshots with sensitive content, or private study notes in pull requests.
