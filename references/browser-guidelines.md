@@ -32,6 +32,8 @@ Do not create, edit, or rely on `~/.agent-browser/config.json` `profile` setting
 
 If Chrome is not open, ask the user to open their regular Chrome from their usual launcher and keep it available. Do not provide a `--remote-debugging-port` command as the normal instruction. Use a CDP port only as an explicit lower-trust fallback if the user asks for it and accepts that it may not preserve login trust.
 
+The normal setup path is the Chrome setting page, not a launch flag. If auto-connect cannot find the browser, ask the user to visit `chrome://inspect/#remote-debugging`, enable **Allow remote debugging for this browser instance**, and confirm the page shows `Server running at: 127.0.0.1:9222`.
+
 ---
 
 ## Connecting to the User's Browser

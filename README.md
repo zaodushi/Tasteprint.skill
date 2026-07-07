@@ -126,8 +126,25 @@ tasteprint/
 
 - Codex or another Agent Skills-compatible assistant
 - Python 3 for the local questionnaire
-- `agent-browser` for browser-based platform collection and marketplace research
+- [`agent-browser`](https://agent-browser.dev/installation) for browser-based platform collection and marketplace research
 - A normal user-controlled Chrome session when browser collection is enabled
+
+Install `agent-browser` globally:
+
+```bash
+npm install -g agent-browser
+agent-browser install
+```
+
+Source: [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser).
+
+For browser-based collection, open your regular Chrome profile and enable the built-in remote debugging setting:
+
+1. Visit `chrome://inspect/#remote-debugging`.
+2. Enable **Allow remote debugging for this browser instance**.
+3. Confirm Chrome shows `Server running at: 127.0.0.1:9222`.
+
+Tasteprint uses `agent-browser --auto-connect` to attach to that existing Chrome session. Do not launch a separate automation browser or a fresh Chrome profile for normal use.
 
 ## What Tasteprint Is Not
 
