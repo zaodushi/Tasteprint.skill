@@ -26,8 +26,8 @@ This `SKILL.md` is a router. Before performing any specialized action, read the 
 |-----------|-------------------------|
 | User states reusable preference, ownership, purchase, avoidance, evidence preference, or correction | `references/conversation-signals.md` |
 | Product recommendation, product search, or negative recommendation feedback | `references/task-hypotheses.md`, then `references/recommender.md` |
-| Missing questionnaire/consent or login precheck before collection | `references/questionnaire-and-consent.md` |
-| Any browser operation | `references/browser-guidelines.md` and the `agent-browser` skill |
+| Missing questionnaire/consent or login precheck before collection | `references/questionnaire-and-consent.md`; for browser login precheck also read `references/browser-connection.md` |
+| Any browser operation | `references/browser-connection.md` first; after preflight succeeds, `references/browser-guidelines.md` and the `agent-browser` skill |
 | Raw-data file read/write, collection status, or schemas | `references/data-schemas.md` |
 | Platform collection | `references/platforms/README.md`, then only the authorized platform files |
 | Full profile analysis and profile synthesis | `references/profile-analysis.md`, `references/domain-profile-template.md`, `references/profile-template.md` |
@@ -71,7 +71,7 @@ Before launching the questionnaire, reading consent, or checking platform login 
 
 Use existing `cold-start-questionnaire.json` and `platform-consent.json` when present and non-empty. If consent is missing, use the questionnaire workflow rather than verbally asking the user to list platforms.
 
-After consent is available, show authorized platforms and data range for confirmation, then complete login precheck with `agent-browser --auto-connect` per `references/browser-guidelines.md`.
+After consent is available, show authorized platforms and data range for confirmation, complete browser connection preflight per `references/browser-connection.md`, then complete login precheck with `agent-browser --auto-connect` per `references/questionnaire-and-consent.md` and `references/browser-guidelines.md`.
 
 ---
 
@@ -79,10 +79,11 @@ After consent is available, show authorized platforms and data range for confirm
 
 Before collection, read:
 
-1. `references/browser-guidelines.md`
-2. `references/data-schemas.md`
-3. `references/platforms/README.md`
-4. Only the platform files for authorized platforms
+1. `references/browser-connection.md`
+2. `references/browser-guidelines.md`
+3. `references/data-schemas.md`
+4. `references/platforms/README.md`
+5. Only the platform files for authorized platforms
 
 Complete all applicable data types for one platform before moving to the next. Basic types are `purchases`, `cart`, `bought_shops`, `favorites`, `follows`, and `bookmarks`; deep-dive types are `reviews`, `content`, and `footprint`.
 

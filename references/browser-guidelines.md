@@ -1,6 +1,6 @@
 # Browser Operation Guidelines
 
-Complete this connection setup before any browser-based data collection or product search.
+Read `references/browser-connection.md` and complete the connection preflight before using this file.
 
 ---
 
@@ -9,63 +9,24 @@ Complete this connection setup before any browser-based data collection or produ
 All web operations must use `agent-browser` connected to the user's Chrome. If command syntax is unclear, run:
 
 ```bash
+agent-browser skills get core --full
+```
+
+If that fails, rely on:
+
+```bash
 agent-browser --help
 ```
 
-Do not guess unsupported commands. Some installed versions support `agent-browser skills get agent-browser`; some do not. If it fails, rely on `agent-browser --help`.
+Do not guess unsupported commands.
 
-Use the user's own headed regular Google Chrome session, not Chrome for Testing and not a new automation-only browser profile. Do not use built-in browser tools, Playwright, Puppeteer, OpenClaw browser APIs, or direct CDP commands outside `agent-browser`.
+Use the user's own headed regular Google Chrome session, not Chrome for Testing and not a new automation-only browser profile. Do not use built-in browser tools, Playwright, Puppeteer, other browser APIs, or direct CDP commands outside `agent-browser`.
 
-All browser control commands must connect to the user's already-open Chrome with auto-connect:
-
-```bash
-agent-browser --auto-connect <command>
-```
-
----
-
-## Chrome Ownership and Profile Policy
-
-The user owns the browser session. The user must open their normal Google Chrome themselves, using the same profile they normally use for the authorized platforms. Do not launch Chrome for the user from the command line as the default path; a command-line-launched browser may fail to attach to the trusted default profile or may force a different data directory.
-
-Do not create, edit, or rely on `~/.agent-browser/config.json` `profile` settings for this skill. Do not launch a dedicated profile such as `tasteprint`. A new profile lacks the user's normal cookies, device trust, extensions, and browsing reputation, which can cause login challenges, CAPTCHA, QR-code loops, or platform risk-control blocks.
-
-If Chrome is not open, ask the user to open their regular Chrome from their usual launcher and keep it available. Do not provide a `--remote-debugging-port` command as the normal instruction. Use a CDP port only as an explicit lower-trust fallback if the user asks for it and accepts that it may not preserve login trust.
-
-The normal setup path is the Chrome setting page, not a launch flag. If auto-connect cannot find the browser, ask the user to visit `chrome://inspect/#remote-debugging`, enable **Allow remote debugging for this browser instance**, and confirm the page shows `Server running at: 127.0.0.1:9222`.
-
----
-
-## Connecting to the User's Browser
-
-Before any browser task, try a read-only auto-connect command:
-
-```bash
-agent-browser --auto-connect snapshot -i
-```
-
-Treat a successful snapshot as proof that the connection works. Continue every browser operation with the same prefix:
+All browser control commands must use auto-connect after preflight passes:
 
 ```bash
 agent-browser --auto-connect <command>
 ```
-
-Examples:
-
-```bash
-agent-browser --auto-connect open https://example.com
-agent-browser --auto-connect snapshot -i
-```
-
-If auto-connect does not work immediately:
-
-1. Tell the user to approve any Chrome/agent-browser connection prompt if one appears
-2. Wait 2-3 seconds and retry `agent-browser --auto-connect snapshot -i`
-3. Retry a few times because the approval handshake can lag
-4. If it still fails, ask the user to confirm that their normal Chrome is open and the connection prompt was approved
-5. Do not launch a replacement profile unless the user explicitly requests it
-
-Do not restart system services or switch to another browser automation stack.
 
 If a command fails because the sandbox cannot access the `agent-browser` socket or files under `~/.agent-browser`, retry the same `agent-browser --auto-connect ...` command with the available approved/escalated execution path. Treat this as a local permission problem, not as evidence that the platform is inaccessible. Do not switch to Playwright, Puppeteer, direct CDP, or a fresh browser profile to work around it.
 
@@ -90,7 +51,7 @@ Avoid multi-command chains when debugging browser state. Run one browser action,
 
 ## Action Verification
 
-A successful command response such as `✓ Done` only means the browser command was accepted. It does not prove the intended page transition or tab switch happened.
+A successful command response only means the browser command was accepted. It does not prove the intended page transition or tab switch happened.
 
 After every click, form submit, navigation, tab switch, or fallback action, verify using at least two of:
 

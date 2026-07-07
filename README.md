@@ -108,6 +108,7 @@ tasteprint/
 ├── scripts/
 │   └── questionnaire.py
 └── references/
+    ├── browser-connection.md
     ├── browser-guidelines.md
     ├── conversation-signals.md
     ├── data-schemas.md

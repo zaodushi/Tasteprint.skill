@@ -27,6 +27,7 @@ temp/
 
 # Local-only research/evaluation helper scripts.
 scripts/resque_survey.py
+scripts/decode_survey_code.py
 
 # Local-only research, testing, and study notes.
 docs/

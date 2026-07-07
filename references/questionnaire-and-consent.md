@@ -132,7 +132,7 @@ When a questionnaire answer and fresh user statement conflict, follow the fresh 
 
 ## Login Precheck
 
-Before collection, read `references/browser-guidelines.md` and connect with `agent-browser --auto-connect ...` to the user's existing regular Chrome session.
+Before collection, read `references/browser-connection.md`, complete the connection preflight, then read `references/browser-guidelines.md` and use `agent-browser --auto-connect ...` with the user's existing regular Chrome session.
 
 For each authorized platform:
 
