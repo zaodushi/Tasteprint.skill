@@ -1,0 +1,394 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tasteprint.example/schema/public-case-1.0.0.json",
+  "title": "Tasteprint public archived case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "caseId",
+    "participantLabel",
+    "stage",
+    "capturedAt",
+    "generatedAt",
+    "publication",
+    "disclosure",
+    "sources",
+    "evidence",
+    "priors",
+    "task",
+    "hypotheses",
+    "candidates",
+    "edges",
+    "assets",
+    "provenance",
+    "artifactLedger",
+    "sandbox",
+    "resources",
+    "integrity"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "caseId": { "$ref": "#/$defs/id" },
+    "participantLabel": { "type": "string", "minLength": 1 },
+    "stage": { "const": "recorded" },
+    "capturedAt": { "type": "string", "format": "date" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "consentStatus", "scopeId", "reviewed"],
+      "properties": {
+        "mode": { "enum": ["preview", "production"] },
+        "consentStatus": { "enum": ["pending-public-web-consent", "approved-public-demo"] },
+        "scopeId": { "type": "string", "minLength": 1 },
+        "reviewed": { "type": "boolean" }
+      }
+    },
+    "disclosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["short", "historical", "qualitative", "preview"],
+      "properties": {
+        "short": { "type": "string", "minLength": 1 },
+        "historical": { "type": "string", "minLength": 1 },
+        "qualitative": { "type": "string", "minLength": 1 },
+        "preview": { "type": "string", "minLength": 1 }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 4,
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/evidence" }
+    },
+    "priors": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/prior" }
+    },
+    "task": { "$ref": "#/$defs/task" },
+    "hypotheses": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/hypothesis" }
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/candidate" }
+    },
+    "edges": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/edge" }
+    },
+    "assets": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/asset" }
+    },
+    "provenance": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/provenance" }
+    },
+    "artifactLedger": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ledger" }
+    },
+    "sandbox": { "$ref": "#/$defs/sandbox" },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repositoryUrl", "videoUrl", "videoPosterPath", "videoLabel", "videoDuration", "videoHasAudio", "captionsAvailable", "captionsPath"],
+      "properties": {
+        "repositoryUrl": { "type": "string", "format": "uri", "pattern": "^https://github\\.com/" },
+        "videoUrl": { "type": "string", "format": "uri-reference", "pattern": "^media/[A-Za-z0-9._/-]+\\.mp4$" },
+        "videoPosterPath": { "type": "string", "pattern": "^media/[A-Za-z0-9._/-]+\\.(jpg|png|webp|avif)$" },
+        "videoLabel": { "type": "string", "minLength": 1 },
+        "videoDuration": { "type": "string", "minLength": 1 },
+        "videoHasAudio": { "type": "boolean" },
+        "captionsAvailable": { "type": "boolean" },
+        "captionsPath": { "type": "string", "pattern": "^media/[A-Za-z0-9._/-]+\\.vtt$" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "contentHash", "exporterVersion"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "contentHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "exporterVersion": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "status": { "enum": ["captured", "archived-output", "derived", "reconstructed-for-demo"] },
+    "sourceId": { "enum": ["amazon", "youtube", "x", "questionnaire"] },
+    "confidence": { "enum": ["low", "medium", "high"] },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "status", "capturedAt", "recordCount", "includedCount", "description"],
+      "properties": {
+        "id": { "$ref": "#/$defs/sourceId" },
+        "label": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["collected", "self-reported"] },
+        "capturedAt": { "type": "string", "format": "date" },
+        "recordCount": { "type": "integer", "minimum": 0 },
+        "includedCount": { "type": "integer", "minimum": 0 },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "kind", "displayTitle", "sanitizedDetail", "capturedAt", "status", "role", "provenanceIds", "relatedPriorIds"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "source": { "$ref": "#/$defs/sourceId" },
+        "kind": { "type": "string", "minLength": 1 },
+        "displayTitle": { "type": "string", "minLength": 1 },
+        "sanitizedDetail": { "type": "string", "minLength": 1 },
+        "capturedAt": { "type": "string", "format": "date" },
+        "status": { "$ref": "#/$defs/status" },
+        "role": { "type": "string", "minLength": 1 },
+        "provenanceIds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } },
+        "relatedPriorIds": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+      }
+    },
+    "prior": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "category", "cautiousStatement", "confidence", "scope", "uncertainty", "status"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1 },
+        "category": { "type": "string", "minLength": 1 },
+        "cautiousStatement": { "type": "string", "minLength": 1 },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "scope": { "type": "string", "minLength": 1 },
+        "uncertainty": { "type": "string", "minLength": 1 },
+        "status": { "$ref": "#/$defs/status" }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "exactPrompt", "capturedAt", "status", "constraints"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1 },
+        "exactPrompt": { "type": "string", "minLength": 1 },
+        "capturedAt": { "type": "string", "format": "date" },
+        "status": { "$ref": "#/$defs/status" },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "value", "strength", "source"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "label": { "type": "string", "minLength": 1 },
+              "value": { "type": "string", "minLength": 1 },
+              "strength": { "enum": ["hard", "strong", "context"] },
+              "source": { "enum": ["user-explicit", "profile-prior"] }
+            }
+          }
+        }
+      }
+    },
+    "hypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "statement", "feature", "polarity", "strength", "confidence", "sourceClass", "evidenceSummary", "recommendationUse", "scope", "status", "priorIds"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1 },
+        "statement": { "type": "string", "minLength": 1 },
+        "feature": { "type": "string", "minLength": 1 },
+        "polarity": { "enum": ["require", "prefer", "context"] },
+        "strength": { "enum": ["hard", "strong", "soft"] },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "sourceClass": { "enum": ["user-explicit", "profile-derived", "mixed"] },
+        "evidenceSummary": { "type": "string", "minLength": 1 },
+        "recommendationUse": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string", "minLength": 1 },
+        "status": { "$ref": "#/$defs/status" },
+        "priorIds": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "rank", "name", "brand", "amazonUrl", "archivedExplanation", "status", "dimensions", "height", "stabilitySignals", "features", "facts", "concerns", "limitations", "hypothesisIds"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "rank": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "name": { "type": "string", "minLength": 1 },
+        "brand": { "type": "string", "minLength": 1 },
+        "amazonUrl": { "type": "string", "format": "uri", "pattern": "^https://www\\.amazon\\.com/" },
+        "archivedExplanation": { "type": "string", "minLength": 1 },
+        "status": { "const": "archived-output" },
+        "dimensions": { "$ref": "#/$defs/dimensions" },
+        "height": { "$ref": "#/$defs/height" },
+        "stabilitySignals": { "$ref": "#/$defs/stability" },
+        "features": { "type": "array", "items": { "type": "string" } },
+        "facts": { "type": "array", "items": { "$ref": "#/$defs/fact" } },
+        "concerns": { "type": "array", "items": { "type": "string" } },
+        "limitations": { "type": "array", "items": { "type": "string" } },
+        "hypothesisIds": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "assetId": { "$ref": "#/$defs/id" }
+      }
+    },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["widthMinCm", "widthMaxCm", "depthMinCm", "depthMaxCm"],
+      "properties": {
+        "widthMinCm": { "type": ["number", "null"] },
+        "widthMaxCm": { "type": ["number", "null"] },
+        "depthMinCm": { "type": ["number", "null"] },
+        "depthMaxCm": { "type": ["number", "null"] }
+      }
+    },
+    "height": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minCm", "maxCm"],
+      "properties": {
+        "minCm": { "type": ["number", "null"] },
+        "maxCm": { "type": ["number", "null"] }
+      }
+    },
+    "stability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dualMotor", "threeStage", "loadLb", "reinforcedConstruction"],
+      "properties": {
+        "dualMotor": { "type": ["boolean", "null"] },
+        "threeStage": { "type": ["boolean", "null"] },
+        "loadLb": { "type": ["number", "null"] },
+        "reinforcedConstruction": { "type": ["boolean", "null"] }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "value", "status"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "value": { "type": "string", "minLength": 1 },
+        "status": { "$ref": "#/$defs/status" }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "fromId", "toId", "relation", "role", "rationale", "status"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "fromId": { "$ref": "#/$defs/id" },
+        "toId": { "$ref": "#/$defs/id" },
+        "relation": { "enum": ["supports", "qualifies", "contradicts"] },
+        "role": { "enum": ["direct", "corroborating", "contextual", "task-fit", "complementary"] },
+        "rationale": { "type": "string", "minLength": 1 },
+        "status": { "$ref": "#/$defs/status" }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "path", "origin", "capturedAt", "transformation", "rightsStatus", "alt", "width", "height", "checksum"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "origin": { "type": "string", "minLength": 1 },
+        "capturedAt": { "type": ["string", "null"] },
+        "transformation": { "type": "string", "minLength": 1 },
+        "rightsStatus": { "enum": ["approved-for-public-demo", "local-preview-only", "not-required-interface-generated"] },
+        "alt": { "type": "string" },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "sourceType", "sanitizedPath", "capturedAt", "selectors", "sourceFileHash"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "sourceType": { "enum": ["profile", "amazon", "youtube", "x", "questionnaire", "recommendation"] },
+        "sanitizedPath": { "type": "string", "pattern": "^private-source/" },
+        "capturedAt": { "type": "string", "format": "date" },
+        "selectors": { "type": "array", "items": { "type": "string" } },
+        "sourceFileHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "status", "count", "note"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1 },
+        "status": { "$ref": "#/$defs/status" },
+        "count": { "type": "integer", "minimum": 0 },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "sandbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formulaVersion", "defaults", "ranges"],
+      "properties": {
+        "formulaVersion": { "type": "string", "minLength": 1 },
+        "defaults": { "$ref": "#/$defs/sandboxValues" },
+        "ranges": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["widthCm", "depthCm", "minimumHeightCm", "priority"],
+          "properties": {
+            "widthCm": { "$ref": "#/$defs/range" },
+            "depthCm": { "$ref": "#/$defs/range" },
+            "minimumHeightCm": { "$ref": "#/$defs/range" },
+            "priority": { "$ref": "#/$defs/range" }
+          }
+        }
+      }
+    },
+    "sandboxValues": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["widthCm", "depthCm", "minimumHeightCm", "stability", "exactFit", "heightReach", "pcOrganization"],
+      "properties": {
+        "widthCm": { "type": "number" },
+        "depthCm": { "type": "number" },
+        "minimumHeightCm": { "type": "number" },
+        "stability": { "type": "number" },
+        "exactFit": { "type": "number" },
+        "heightReach": { "type": "number" },
+        "pcOrganization": { "type": "number" }
+      }
+    },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max", "step"],
+      "properties": {
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "step": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    }
+  }
+}

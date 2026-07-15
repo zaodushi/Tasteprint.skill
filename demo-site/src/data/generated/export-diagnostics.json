@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "mode": "production",
+  "schemaVersion": "1.0.0",
+  "caseId": "standing-desk-recommendation-case",
+  "contentHash": "d2db29672487bff6aaba917c352444a0ea39b838494f7c1418f2117fe5db022e",
+  "includedSourceFiles": [
+    {
+      "id": "source-profile",
+      "sanitizedPath": "private-source/user-profile.md",
+      "selectorCount": 4,
+      "hashPrefix": "2152c5107e96"
+    },
+    {
+      "id": "source-amazon-cart",
+      "sanitizedPath": "private-source/raw-data/amazon/cart.json",
+      "selectorCount": 9,
+      "hashPrefix": "f7bd295babd5"
+    },
+    {
+      "id": "source-youtube-content",
+      "sanitizedPath": "private-source/raw-data/youtube/content.json",
+      "selectorCount": 3,
+      "hashPrefix": "a98fde32b56d"
+    },
+    {
+      "id": "source-youtube-follows",
+      "sanitizedPath": "private-source/raw-data/youtube/follows.json",
+      "selectorCount": 3,
+      "hashPrefix": "d7f914ff450d"
+    },
+    {
+      "id": "source-x-follows",
+      "sanitizedPath": "private-source/raw-data/x/follows.json",
+      "selectorCount": 6,
+      "hashPrefix": "b57aedd4cfbc"
+    },
+    {
+      "id": "source-questionnaire",
+      "sanitizedPath": "private-source/cold-start-questionnaire.json",
+      "selectorCount": 4,
+      "hashPrefix": "e781608a5f99"
+    },
+    {
+      "id": "source-recommendation",
+      "sanitizedPath": "private-source/standing-desk-case.md",
+      "selectorCount": 2,
+      "hashPrefix": "b3e36f2f7cf1"
+    }
+  ],
+  "includedCounts": {
+    "evidence": 12,
+    "priors": 6,
+    "hypotheses": 5,
+    "candidates": 5,
+    "edges": 30
+  },
+  "redaction": {
+    "scanPassed": true,
+    "absolutePathsIncluded": 0,
+    "privateRuntimeFilesIncluded": 0
+  },
+  "warnings": [
+    "Listing facts are historical and were not revalidated against current Amazon pages.",
+    "Reconstructed trace edges are labeled in the public artifact."
+  ]
+}

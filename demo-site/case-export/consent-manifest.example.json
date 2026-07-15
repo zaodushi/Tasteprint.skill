@@ -1,0 +1,17 @@
+{
+  "scopeId": "public-demo-consent-YYYY-MM-DD",
+  "reviewed": true,
+  "publicDemoApproved": true,
+  "participantLabel": "Participant 01",
+  "approvedAt": "YYYY-MM-DD",
+  "expiresAt": null,
+  "approvedSourceIds": [
+    "source-profile",
+    "source-amazon-cart",
+    "source-youtube-content",
+    "source-youtube-follows",
+    "source-x-follows",
+    "source-questionnaire"
+  ],
+  "approvedAssetIds": []
+}

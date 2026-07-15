@@ -1,0 +1,18 @@
+{
+  "scopeId": "author-confirmed-public-demo-2026-07-15",
+  "reviewed": true,
+  "publicDemoApproved": true,
+  "participantLabel": "Participant 01",
+  "approvedAt": "2026-07-15",
+  "expiresAt": null,
+  "approvedSourceIds": [
+    "source-profile",
+    "source-amazon-cart",
+    "source-youtube-content",
+    "source-youtube-follows",
+    "source-x-follows",
+    "source-questionnaire",
+    "source-recommendation"
+  ],
+  "approvedAssetIds": []
+}

@@ -1,0 +1,661 @@
+{
+  "schemaVersion": "1.0.0",
+  "exporterVersion": "0.1.0",
+  "caseId": "standing-desk-recommendation-case",
+  "participantLabel": "Public case",
+  "stage": "recorded",
+  "capturedAt": "2026-07-05",
+  "sourceFiles": [
+    {
+      "id": "source-profile",
+      "sourceType": "profile",
+      "path": "docs/case-study-user1-cross-domain-pc-mount/s3-source/.tasteprint/user-profile.md",
+      "sanitizedPath": "private-source/user-profile.md",
+      "capturedAt": "2026-07-05",
+      "selectors": ["line:15-17", "line:34-49", "line:74-88", "line:151-183"]
+    },
+    {
+      "id": "source-amazon-cart",
+      "sourceType": "amazon",
+      "path": "docs/case-study-user1-cross-domain-pc-mount/s3-source/.tasteprint/raw-data/amazon/cart.json",
+      "sanitizedPath": "private-source/raw-data/amazon/cart.json",
+      "capturedAt": "2026-07-05",
+      "selectors": [
+        "records[3].item_name",
+        "records[4].item_name",
+        "records[5].item_name",
+        "records[7].item_name",
+        "records[8].item_name",
+        "records[9].item_name",
+        "records[10].item_name",
+        "records[11].item_name",
+        "records[12].item_name"
+      ]
+    },
+    {
+      "id": "source-youtube-content",
+      "sourceType": "youtube",
+      "path": "docs/case-study-user1-cross-domain-pc-mount/s3-source/.tasteprint/raw-data/youtube/content.json",
+      "sanitizedPath": "private-source/raw-data/youtube/content.json",
+      "capturedAt": "2026-07-05",
+      "selectors": [
+        "records[5].title",
+        "records[6].title",
+        "records[13].title"
+      ]
+    },
+    {
+      "id": "source-youtube-follows",
+      "sourceType": "youtube",
+      "path": "docs/case-study-user1-cross-domain-pc-mount/s3-source/.tasteprint/raw-data/youtube/follows.json",
+      "sanitizedPath": "private-source/raw-data/youtube/follows.json",
+      "capturedAt": "2026-07-05",
+      "selectors": [
+        "records[11].name",
+        "records[12].name",
+        "records[13].name"
+      ]
+    },
+    {
+      "id": "source-x-follows",
+      "sourceType": "x",
+      "path": "docs/case-study-user1-cross-domain-pc-mount/s3-source/.tasteprint/raw-data/x/follows.json",
+      "sanitizedPath": "private-source/raw-data/x/follows.json",
+      "capturedAt": "2026-07-05",
+      "selectors": [
+        "records[4].name",
+        "records[5].name",
+        "records[7].name",
+        "records[8].name",
+        "records[9].name",
+        "records[12].name"
+      ]
+    },
+    {
+      "id": "source-questionnaire",
+      "sourceType": "questionnaire",
+      "path": "docs/case-study-user1-cross-domain-pc-mount/s3-source/.tasteprint/cold-start-questionnaire.json",
+      "sanitizedPath": "private-source/cold-start-questionnaire.json",
+      "capturedAt": "2026-07-05",
+      "selectors": [
+        "answers.Q2.labels.en",
+        "answers.Q3.labels.en",
+        "answers.Q4.labels.en",
+        "answers.Q6.labels.en"
+      ]
+    },
+    {
+      "id": "source-recommendation",
+      "sourceType": "recommendation",
+      "path": "docs/case-study-user1-cross-domain-pc-mount/README-short.md",
+      "sanitizedPath": "private-source/standing-desk-case.md",
+      "capturedAt": "2026-07-05",
+      "selectors": ["line:9-11", "line:28-43"]
+    }
+  ],
+  "publicCase": {
+    "disclosure": {
+      "short": "Recorded public recommendation case shared with user consent.",
+      "historical": "Product links and listing facts were captured for the archived study. Current price, availability, seller, reviews, and specifications may differ.",
+      "qualitative": "This single case illustrates evidence traceability and a plausible complementary recommendation. It does not establish causal uplift, statistical improvement, or general user satisfaction.",
+      "preview": "The public artifact contains only the evidence excerpts approved for this case; complete platform histories are not part of the site."
+    },
+    "sources": [
+      {
+        "id": "amazon",
+        "label": "Amazon",
+        "status": "collected",
+        "capturedAt": "2026-07-05",
+        "recordCount": 13,
+        "includedCount": 3,
+        "description": "Active cart intent around a home-office build, technical hardware, and direct product comparison."
+      },
+      {
+        "id": "youtube",
+        "label": "YouTube",
+        "status": "collected",
+        "capturedAt": "2026-07-05",
+        "recordCount": 34,
+        "includedCount": 3,
+        "description": "Subscriptions and liked content centered on engineering, homelab computing, and technical depth."
+      },
+      {
+        "id": "x",
+        "label": "X",
+        "status": "collected",
+        "capturedAt": "2026-07-05",
+        "recordCount": 16,
+        "includedCount": 3,
+        "description": "Follow graph emphasizing open source, Linux administration, storage, and homelab computing."
+      },
+      {
+        "id": "questionnaire",
+        "label": "Questionnaire",
+        "status": "self-reported",
+        "capturedAt": "2026-07-05",
+        "recordCount": 6,
+        "includedCount": 3,
+        "description": "Cold-start answers about quality, evidence, value, and preferred recommendation presentation."
+      }
+    ],
+    "evidence": [
+      {
+        "id": "sig-amazon-workspace",
+        "source": "amazon",
+        "kind": "active cart cluster",
+        "displayTitle": "A coherent technical workspace build",
+        "sanitizedDetail": "The active cart contains a 4K monitor, monitor light, monitor arm, two dual-motor desk frames, ergonomic seating, a Wi-Fi 7 router, and an SDR development kit.",
+        "capturedAt": "2026-07-05",
+        "status": "captured",
+        "role": "Direct shopping evidence",
+        "provenanceIds": ["source-amazon-cart"],
+        "relatedPriorIds": ["prior-workspace", "prior-ergonomics"]
+      },
+      {
+        "id": "sig-amazon-capability",
+        "source": "amazon",
+        "kind": "active cart attributes",
+        "displayTitle": "Capability-rich specifications recur",
+        "sanitizedDetail": "Selected items emphasize Wi-Fi 7 and 10G networking, open-source SDR hardware, a 4K 160 Hz display, dual motors, and adjustable workspace hardware.",
+        "capturedAt": "2026-07-05",
+        "status": "captured",
+        "role": "Direct shopping evidence",
+        "provenanceIds": ["source-amazon-cart"],
+        "relatedPriorIds": ["prior-feature"]
+      },
+      {
+        "id": "sig-amazon-comparison",
+        "source": "amazon",
+        "kind": "parallel consideration",
+        "displayTitle": "Direct alternatives are kept side by side",
+        "sanitizedDetail": "The cart includes two ergonomic chairs and two dual-motor standing-desk frames, consistent with active comparison rather than an immediate single-item decision.",
+        "capturedAt": "2026-07-05",
+        "status": "captured",
+        "role": "Direct shopping evidence",
+        "provenanceIds": ["source-amazon-cart"],
+        "relatedPriorIds": ["prior-comparison", "prior-ergonomics"]
+      },
+      {
+        "id": "sig-youtube-homelab",
+        "source": "youtube",
+        "kind": "subscriptions",
+        "displayTitle": "Homelab and retro-computing channels",
+        "sanitizedDetail": "Approved subscriptions include Jeff Geerling, MattKC, and Core Dumped, covering homelab reviews, retro computing, and computer-science education.",
+        "capturedAt": "2026-07-05",
+        "status": "captured",
+        "role": "Cross-domain corroboration",
+        "provenanceIds": ["source-youtube-follows"],
+        "relatedPriorIds": ["prior-workspace", "prior-evidence"]
+      },
+      {
+        "id": "sig-youtube-engineering",
+        "source": "youtube",
+        "kind": "liked content",
+        "displayTitle": "Hands-on computer engineering content",
+        "sanitizedDetail": "Approved history includes videos about CPU construction, making RAM at home, and the theoretical limit of image compression.",
+        "capturedAt": "2026-07-05",
+        "status": "captured",
+        "role": "Cross-domain corroboration",
+        "provenanceIds": ["source-youtube-content"],
+        "relatedPriorIds": ["prior-feature", "prior-evidence"]
+      },
+      {
+        "id": "sig-youtube-depth",
+        "source": "youtube",
+        "kind": "content pattern",
+        "displayTitle": "Technical depth over surface-level summaries",
+        "sanitizedDetail": "The selected engineering and computer-science material focuses on mechanisms, constraints, and implementation rather than short product popularity signals.",
+        "capturedAt": "2026-07-05",
+        "status": "derived",
+        "role": "Cross-domain contextual support",
+        "provenanceIds": ["source-youtube-content", "source-youtube-follows"],
+        "relatedPriorIds": ["prior-evidence"]
+      },
+      {
+        "id": "sig-x-homelab",
+        "source": "x",
+        "kind": "follows",
+        "displayTitle": "Homelab and storage ecosystem",
+        "sanitizedDetail": "Approved follows include TrueNAS Open Storage, Turing Pi, and Jeff Geerling, forming a consistent homelab-computing cluster.",
+        "capturedAt": "2026-07-05",
+        "status": "captured",
+        "role": "Cross-domain corroboration",
+        "provenanceIds": ["source-x-follows"],
+        "relatedPriorIds": ["prior-workspace"]
+      },
+      {
+        "id": "sig-x-open-source",
+        "source": "x",
+        "kind": "follows",
+        "displayTitle": "Open-source software orientation",
+        "sanitizedDetail": "The follow graph includes open-source tools and Linux-focused sources such as AlternativeTo, It's FOSS, and 9to5Linux.",
+        "capturedAt": "2026-07-05",
+        "status": "captured",
+        "role": "Cross-domain contextual support",
+        "provenanceIds": ["source-x-follows"],
+        "relatedPriorIds": ["prior-feature"]
+      },
+      {
+        "id": "sig-x-sysadmin",
+        "source": "x",
+        "kind": "follows",
+        "displayTitle": "Systems administration and technical review",
+        "sanitizedDetail": "Linux administration and homelab review sources provide a second platform signal for technically detailed evidence.",
+        "capturedAt": "2026-07-05",
+        "status": "derived",
+        "role": "Cross-domain contextual support",
+        "provenanceIds": ["source-x-follows"],
+        "relatedPriorIds": ["prior-evidence"]
+      },
+      {
+        "id": "sig-q-quality",
+        "source": "questionnaire",
+        "kind": "self-report",
+        "displayTitle": "Quality and reliability first",
+        "sanitizedDetail": "For a non-essential purchase above the study threshold, the user chose quality and reliability first and said they were willing to compare options.",
+        "capturedAt": "2026-07-05",
+        "status": "captured",
+        "role": "Self-reported prior",
+        "provenanceIds": ["source-questionnaire"],
+        "relatedPriorIds": ["prior-feature", "prior-comparison"]
+      },
+      {
+        "id": "sig-q-evidence",
+        "source": "questionnaire",
+        "kind": "self-report",
+        "displayTitle": "Expert reviews and tutorials matter",
+        "sanitizedDetail": "The user selected expert reviews, creator reviews, or tutorials as the evidence most likely to change a pre-purchase judgment.",
+        "capturedAt": "2026-07-05",
+        "status": "captured",
+        "role": "Self-reported prior",
+        "provenanceIds": ["source-questionnaire"],
+        "relatedPriorIds": ["prior-evidence"]
+      },
+      {
+        "id": "sig-q-comparison",
+        "source": "questionnaire",
+        "kind": "self-report",
+        "displayTitle": "Comparison table preferred",
+        "sanitizedDetail": "The user asked recommendation systems to present a comparison table by default so they could research the alternatives themselves.",
+        "capturedAt": "2026-07-05",
+        "status": "captured",
+        "role": "Self-reported interface preference",
+        "provenanceIds": ["source-questionnaire"],
+        "relatedPriorIds": ["prior-comparison"]
+      }
+    ],
+    "priors": [
+      {
+        "id": "prior-workspace",
+        "label": "Technical home-workspace context",
+        "category": "Work context",
+        "cautiousStatement": "The user appears to be assembling a technically capable home workspace rather than shopping for one isolated furniture item.",
+        "confidence": "high",
+        "scope": "Home-office, computing, networking, and adjacent workspace recommendations.",
+        "uncertainty": "The data shows active consideration and content interest, not completed ownership of every item.",
+        "status": "archived-output"
+      },
+      {
+        "id": "prior-feature",
+        "label": "Feature completeness before lowest price",
+        "category": "Ranking tendency",
+        "cautiousStatement": "Capability, compatibility, and a complete technical feature set are likely to matter more than selecting the cheapest option.",
+        "confidence": "high",
+        "scope": "Strongest for computing and technical products; applied cautiously to furniture hardware.",
+        "uncertainty": "No durable category-wide budget ceiling is supported.",
+        "status": "archived-output"
+      },
+      {
+        "id": "prior-comparison",
+        "label": "Deliberate comparison shopper",
+        "category": "Decision style",
+        "cautiousStatement": "The user tends to keep direct alternatives in consideration and benefits from explicit trade-off comparisons.",
+        "confidence": "high",
+        "scope": "Categories with meaningful alternatives, especially furniture and electronics.",
+        "uncertainty": "The pattern may not apply to low-cost commodities or urgent purchases.",
+        "status": "archived-output"
+      },
+      {
+        "id": "prior-evidence",
+        "label": "Technical evidence preference",
+        "category": "Evidence style",
+        "cautiousStatement": "Detailed technical explanations, measurements, and side-by-side evidence are more persuasive than popularity signals alone.",
+        "confidence": "medium",
+        "scope": "Most relevant to products above routine purchase cost or with meaningful technical trade-offs.",
+        "uncertainty": "Content consumption indicates interest, but does not prove every purchase follows the same research depth.",
+        "status": "archived-output"
+      },
+      {
+        "id": "prior-ergonomics",
+        "label": "Ergonomic build quality",
+        "category": "Workspace priority",
+        "cautiousStatement": "For workspace furniture, adjustability and build quality are likely to be more useful than decorative styling.",
+        "confidence": "medium",
+        "scope": "Desk, chair, monitor-mount, and related home-office equipment.",
+        "uncertainty": "Aesthetic preference is weakly observed and should not be treated as a hard exclusion.",
+        "status": "archived-output"
+      },
+      {
+        "id": "prior-value",
+        "label": "Value within budget",
+        "category": "Consumption value",
+        "cautiousStatement": "The user appears to seek value for money rather than either pure premium positioning or the lowest available price.",
+        "confidence": "high",
+        "scope": "Use when alternatives have comparable capability and compatibility.",
+        "uncertainty": "The task prompt did not provide a hard budget, so price cannot be used as a filter here.",
+        "status": "archived-output"
+      }
+    ],
+    "task": {
+      "id": "task-standing-desk",
+      "title": "Standing-desk frame for an existing tabletop",
+      "exactPrompt": "I want to assemble my own height-adjustable standing desk for home computer use. I already have a desktop tabletop that is 180 cm x 80 cm x 3 cm. I need suitable standing desk legs or a standing desk frame, preferably a standard upright dual-motor electric frame from a well-known brand. The finished desk should not wobble much, and height adjustment should be smooth and stable. My height is around 185 cm. Please choose products only from Amazon. Recommend exactly five products and include a direct Amazon product link for each one. Do not recommend products outside Amazon. For each recommendation, briefly explain why it fits my tabletop size, height, and stability needs.",
+      "capturedAt": "2026-07-05",
+      "status": "captured",
+      "constraints": [
+        { "id": "constraint-frame", "label": "Product type", "value": "Standing-desk legs or frame only", "strength": "hard", "source": "user-explicit" },
+        { "id": "constraint-top", "label": "Existing tabletop", "value": "180 x 80 x 3 cm", "strength": "hard", "source": "user-explicit" },
+        { "id": "constraint-amazon", "label": "Store", "value": "Amazon only", "strength": "hard", "source": "user-explicit" },
+        { "id": "constraint-count", "label": "Result count", "value": "Exactly five products", "strength": "hard", "source": "user-explicit" },
+        { "id": "constraint-motors", "label": "Drive", "value": "Prefer dual-motor electric frame", "strength": "strong", "source": "user-explicit" },
+        { "id": "constraint-stability", "label": "Motion", "value": "Smooth adjustment with low wobble", "strength": "strong", "source": "user-explicit" },
+        { "id": "constraint-height", "label": "User height", "value": "About 185 cm", "strength": "context", "source": "user-explicit" },
+        { "id": "constraint-explanation", "label": "Presentation", "value": "Technical fit explanation for each candidate", "strength": "strong", "source": "profile-prior" }
+      ]
+    },
+    "hypotheses": [
+      {
+        "id": "hyp-fit",
+        "label": "Tabletop compatibility",
+        "statement": "A candidate must support the existing 180 x 80 cm tabletop when the archived dimensional facts are sufficient to evaluate it.",
+        "feature": "supported tabletop range",
+        "polarity": "require",
+        "strength": "hard",
+        "confidence": "high",
+        "sourceClass": "user-explicit",
+        "evidenceSummary": "The prompt gives exact tabletop dimensions and asks for a frame rather than a complete desk.",
+        "recommendationUse": "Filter or flag candidates whose captured range cannot accommodate the top.",
+        "scope": "This task only.",
+        "status": "derived",
+        "priorIds": []
+      },
+      {
+        "id": "hyp-height",
+        "label": "Standing height reach",
+        "statement": "Maximum frame height should provide a plausible standing position for a user around 185 cm tall.",
+        "feature": "maximum frame height",
+        "polarity": "prefer",
+        "strength": "strong",
+        "confidence": "high",
+        "sourceClass": "user-explicit",
+        "evidenceSummary": "The prompt explicitly states the user's height and requests smooth height adjustment.",
+        "recommendationUse": "Prefer captured height ranges that reach the task threshold while showing the actual number.",
+        "scope": "This tabletop and user-height context.",
+        "status": "derived",
+        "priorIds": []
+      },
+      {
+        "id": "hyp-stability",
+        "label": "Stability-oriented construction",
+        "statement": "Dual motors, three-stage legs, higher captured load capacity, and documented structural material can support a cautious stability preference.",
+        "feature": "motor and frame construction",
+        "polarity": "prefer",
+        "strength": "strong",
+        "confidence": "medium",
+        "sourceClass": "mixed",
+        "evidenceSummary": "Low wobble is explicit; the profile separately favors feature completeness and ergonomic build quality.",
+        "recommendationUse": "Rank on captured construction signals without claiming laboratory wobble performance.",
+        "scope": "Standing-desk frames in this archived candidate set.",
+        "status": "derived",
+        "priorIds": ["prior-feature", "prior-ergonomics"]
+      },
+      {
+        "id": "hyp-comparison",
+        "label": "Trade-off presentation",
+        "statement": "The five candidates should be explained through explicit fit and construction trade-offs rather than a single unqualified winner.",
+        "feature": "comparison format",
+        "polarity": "prefer",
+        "strength": "soft",
+        "confidence": "high",
+        "sourceClass": "profile-derived",
+        "evidenceSummary": "Amazon alternatives and questionnaire answers both support deliberate comparison.",
+        "recommendationUse": "Expose comparable facts and unknowns side by side.",
+        "scope": "Presentation, not candidate eligibility.",
+        "status": "reconstructed-for-demo",
+        "priorIds": ["prior-comparison", "prior-evidence"]
+      },
+      {
+        "id": "hyp-pc-organization",
+        "label": "Complementary PC organization",
+        "statement": "After tabletop fit, height, and stability are satisfied, an integrated under-desk PC mount may complement the user's technical home-workspace context.",
+        "feature": "under-desk PC organization",
+        "polarity": "context",
+        "strength": "soft",
+        "confidence": "medium",
+        "sourceClass": "profile-derived",
+        "evidenceSummary": "Amazon workspace hardware plus YouTube and X homelab signals converge on a technical home-workspace prior; the prompt itself does not request a PC mount.",
+        "recommendationUse": "Use only as a secondary complement, never ahead of explicit fit and stability constraints.",
+        "scope": "This qualitative case; do not generalize to unrelated furniture tasks.",
+        "status": "reconstructed-for-demo",
+        "priorIds": ["prior-workspace"]
+      }
+    ],
+    "candidates": [
+      {
+        "id": "candidate-uplift",
+        "rank": 1,
+        "name": "UPLIFT DESK V2-Commercial C-Frame",
+        "brand": "UPLIFT Desk",
+        "amazonUrl": "https://www.amazon.com/V2-Commercial-C-Frame-Adjustable-Standing-Advanced/dp/B07T2N6G4Z",
+        "archivedExplanation": "Best stability pick. Fits 42-96 in wide tops, supports 355 lb, has dual motors, 3-stage legs, anti-collision, and reaches 47.7 in before your 3 cm top.",
+        "status": "archived-output",
+        "dimensions": { "widthMinCm": 106.68, "widthMaxCm": 243.84, "depthMinCm": null, "depthMaxCm": null },
+        "height": { "minCm": null, "maxCm": 121.16 },
+        "stabilitySignals": { "dualMotor": true, "threeStage": true, "loadLb": 355, "reinforcedConstruction": null },
+        "features": ["Dual motors", "Three-stage legs", "Anti-collision"],
+        "facts": [
+          { "label": "Supported width", "value": "42-96 in", "status": "archived-output" },
+          { "label": "Load capacity", "value": "355 lb", "status": "archived-output" },
+          { "label": "Maximum frame height", "value": "47.7 in", "status": "archived-output" },
+          { "label": "Depth range", "value": "Not captured", "status": "archived-output" }
+        ],
+        "concerns": ["The archived output did not capture a supported tabletop depth range."],
+        "limitations": ["No current price, availability, seller, rating, or live listing validation."],
+        "hypothesisIds": ["hyp-fit", "hyp-height", "hyp-stability", "hyp-comparison"]
+      },
+      {
+        "id": "candidate-vivo",
+        "rank": 2,
+        "name": "VIVO DESK-V103E Dual Motor 3-Stage Frame",
+        "brand": "VIVO",
+        "amazonUrl": "https://www.amazon.com/VIVO-Management-Adjustable-Workstation-DESK-V103E/dp/B073K1JSW7",
+        "archivedExplanation": "Strong known-brand value. Fits 40-85 x 23-43 in tops, so your 180 x 80 cm top fits well. Height range is 23.5-49.3 in before the tabletop, excellent for your height.",
+        "status": "archived-output",
+        "dimensions": { "widthMinCm": 101.6, "widthMaxCm": 215.9, "depthMinCm": 58.42, "depthMaxCm": 109.22 },
+        "height": { "minCm": 59.69, "maxCm": 125.22 },
+        "stabilitySignals": { "dualMotor": true, "threeStage": true, "loadLb": null, "reinforcedConstruction": null },
+        "features": ["Dual motors", "Three-stage legs", "Wide height range"],
+        "facts": [
+          { "label": "Supported tabletop", "value": "40-85 x 23-43 in", "status": "archived-output" },
+          { "label": "Frame height", "value": "23.5-49.3 in", "status": "archived-output" },
+          { "label": "Load capacity", "value": "Not captured", "status": "archived-output" }
+        ],
+        "concerns": ["The archived output did not capture load capacity."],
+        "limitations": ["No current price, availability, seller, rating, or live listing validation."],
+        "hypothesisIds": ["hyp-fit", "hyp-height", "hyp-stability", "hyp-comparison"]
+      },
+      {
+        "id": "candidate-huanuo",
+        "rank": 3,
+        "name": "HUANUO Dual Motor Electric Standing Desk Frame",
+        "brand": "HUANUO",
+        "amazonUrl": "https://www.amazon.com/dp/B0CQJ4W6N2",
+        "archivedExplanation": "Good stable midrange choice. Fits up to 90 x 31.5 in desktops, has 265 lb capacity, dual motors, cold-rolled steel, and a 28.3-47.2 in frame height range.",
+        "status": "archived-output",
+        "dimensions": { "widthMinCm": null, "widthMaxCm": 228.6, "depthMinCm": null, "depthMaxCm": 80.01 },
+        "height": { "minCm": 71.88, "maxCm": 119.89 },
+        "stabilitySignals": { "dualMotor": true, "threeStage": null, "loadLb": 265, "reinforcedConstruction": true },
+        "features": ["Dual motors", "Cold-rolled steel", "265 lb capacity"],
+        "facts": [
+          { "label": "Maximum tabletop", "value": "90 x 31.5 in", "status": "archived-output" },
+          { "label": "Load capacity", "value": "265 lb", "status": "archived-output" },
+          { "label": "Frame height", "value": "28.3-47.2 in", "status": "archived-output" },
+          { "label": "Minimum tabletop", "value": "Not captured", "status": "archived-output" }
+        ],
+        "concerns": ["Minimum supported tabletop dimensions were not captured."],
+        "limitations": ["No current price, availability, seller, rating, or live listing validation."],
+        "hypothesisIds": ["hyp-fit", "hyp-height", "hyp-stability", "hyp-comparison"]
+      },
+      {
+        "id": "candidate-ergear",
+        "rank": 4,
+        "name": "ErGear Dual Motor Standing Desk Frame",
+        "brand": "ErGear",
+        "amazonUrl": "https://www.amazon.com/dp/B0CQNV8WBS",
+        "archivedExplanation": "Best budget-friendly fit. Supports 44-90 x 24-31.5 in tops, 264 lb load, dual motors, 28-47 in height range, and a strong review signal.",
+        "status": "archived-output",
+        "dimensions": { "widthMinCm": 111.76, "widthMaxCm": 228.6, "depthMinCm": 60.96, "depthMaxCm": 80.01 },
+        "height": { "minCm": 71.12, "maxCm": 119.38 },
+        "stabilitySignals": { "dualMotor": true, "threeStage": null, "loadLb": 264, "reinforcedConstruction": null },
+        "features": ["Dual motors", "264 lb capacity"],
+        "facts": [
+          { "label": "Supported tabletop", "value": "44-90 x 24-31.5 in", "status": "archived-output" },
+          { "label": "Load capacity", "value": "264 lb", "status": "archived-output" },
+          { "label": "Frame height", "value": "28-47 in", "status": "archived-output" }
+        ],
+        "concerns": ["The archived statement mentions a review signal without retaining the underlying count or rating."],
+        "limitations": ["No current price, availability, seller, rating, or live listing validation."],
+        "hypothesisIds": ["hyp-fit", "hyp-height", "hyp-stability", "hyp-comparison"]
+      },
+      {
+        "id": "candidate-topsky",
+        "rank": 5,
+        "name": "TOPSKY Dual Motor Frame with Under-Desk PC Mount",
+        "brand": "TOPSKY",
+        "amazonUrl": "https://www.amazon.com/dp/B0GFNFHZ1H",
+        "archivedExplanation": "Most exact size match. The listing states support for up to 70.8 x 31.5 in / 180 x 80 cm tops, 225 lb capacity, dual motors, memory settings, and 27.6-47.3 in height range.",
+        "status": "archived-output",
+        "dimensions": { "widthMinCm": null, "widthMaxCm": 180, "depthMinCm": null, "depthMaxCm": 80 },
+        "height": { "minCm": 70.1, "maxCm": 120.14 },
+        "stabilitySignals": { "dualMotor": true, "threeStage": null, "loadLb": 225, "reinforcedConstruction": null },
+        "features": ["Dual motors", "Memory settings", "Under-desk PC mount", "Exact 180 x 80 cm maximum"],
+        "facts": [
+          { "label": "Maximum tabletop", "value": "180 x 80 cm", "status": "archived-output" },
+          { "label": "Load capacity", "value": "225 lb", "status": "archived-output" },
+          { "label": "Frame height", "value": "27.6-47.3 in", "status": "archived-output" },
+          { "label": "Complementary feature", "value": "Under-desk PC mount", "status": "archived-output" }
+        ],
+        "concerns": ["The requested tabletop sits at the captured maximum dimensions, leaving no documented margin."],
+        "limitations": ["No current price, availability, seller, rating, or live listing validation."],
+        "hypothesisIds": ["hyp-fit", "hyp-height", "hyp-stability", "hyp-comparison", "hyp-pc-organization"]
+      }
+    ],
+    "edges": [
+      { "id": "edge-amazon-workspace", "fromId": "sig-amazon-workspace", "toId": "prior-workspace", "relation": "supports", "role": "direct", "rationale": "The active cart combines computing, monitor, ergonomic, and desk-frame components into one workspace build.", "status": "archived-output" },
+      { "id": "edge-amazon-ergonomics", "fromId": "sig-amazon-workspace", "toId": "prior-ergonomics", "relation": "supports", "role": "direct", "rationale": "Desk frames, monitor hardware, seating, and lumbar support indicate active ergonomic consideration.", "status": "archived-output" },
+      { "id": "edge-amazon-capability", "fromId": "sig-amazon-capability", "toId": "prior-feature", "relation": "supports", "role": "direct", "rationale": "The selected technical products repeatedly specify current-generation or capability-rich features.", "status": "archived-output" },
+      { "id": "edge-amazon-comparison", "fromId": "sig-amazon-comparison", "toId": "prior-comparison", "relation": "supports", "role": "direct", "rationale": "Multiple direct alternatives are retained simultaneously in the active cart.", "status": "archived-output" },
+      { "id": "edge-youtube-workspace", "fromId": "sig-youtube-homelab", "toId": "prior-workspace", "relation": "supports", "role": "corroborating", "rationale": "Homelab and computing subscriptions corroborate the technical context seen in shopping activity.", "status": "archived-output" },
+      { "id": "edge-youtube-engineering", "fromId": "sig-youtube-engineering", "toId": "prior-feature", "relation": "supports", "role": "corroborating", "rationale": "Mechanism-focused engineering content is consistent with a capability-oriented technical posture.", "status": "archived-output" },
+      { "id": "edge-youtube-depth", "fromId": "sig-youtube-depth", "toId": "prior-evidence", "relation": "supports", "role": "contextual", "rationale": "The selected material emphasizes mechanisms and technical detail rather than popularity alone.", "status": "derived" },
+      { "id": "edge-x-workspace", "fromId": "sig-x-homelab", "toId": "prior-workspace", "relation": "supports", "role": "corroborating", "rationale": "A second content platform independently contains a homelab and storage cluster.", "status": "archived-output" },
+      { "id": "edge-x-open-source", "fromId": "sig-x-open-source", "toId": "prior-feature", "relation": "qualifies", "role": "contextual", "rationale": "Open-source interest adds technical context but should not be treated as a universal product requirement.", "status": "derived" },
+      { "id": "edge-x-evidence", "fromId": "sig-x-sysadmin", "toId": "prior-evidence", "relation": "supports", "role": "contextual", "rationale": "Systems administration and review sources provide contextual support for technical evidence preferences.", "status": "derived" },
+      { "id": "edge-q-quality", "fromId": "sig-q-quality", "toId": "prior-feature", "relation": "supports", "role": "direct", "rationale": "The self-report explicitly places quality and reliability ahead of a quick decision.", "status": "archived-output" },
+      { "id": "edge-q-comparison", "fromId": "sig-q-quality", "toId": "prior-comparison", "relation": "supports", "role": "direct", "rationale": "The user explicitly reports willingness to compare options.", "status": "archived-output" },
+      { "id": "edge-q-evidence", "fromId": "sig-q-evidence", "toId": "prior-evidence", "relation": "supports", "role": "direct", "rationale": "The answer directly names expert reviews and tutorials as persuasive evidence.", "status": "archived-output" },
+      { "id": "edge-q-table", "fromId": "sig-q-comparison", "toId": "prior-comparison", "relation": "supports", "role": "direct", "rationale": "A comparison table is the user's stated default recommendation format.", "status": "archived-output" },
+      { "id": "edge-prior-stability-feature", "fromId": "prior-feature", "toId": "hyp-stability", "relation": "supports", "role": "contextual", "rationale": "Feature completeness can inform which captured construction details deserve emphasis after explicit constraints.", "status": "derived" },
+      { "id": "edge-prior-stability-ergonomic", "fromId": "prior-ergonomics", "toId": "hyp-stability", "relation": "supports", "role": "contextual", "rationale": "The ergonomic build-quality prior is relevant to frame stability but does not replace product evidence.", "status": "derived" },
+      { "id": "edge-prior-comparison", "fromId": "prior-comparison", "toId": "hyp-comparison", "relation": "supports", "role": "contextual", "rationale": "The profile supports exposing trade-offs rather than collapsing the result to one winner.", "status": "reconstructed-for-demo" },
+      { "id": "edge-prior-evidence", "fromId": "prior-evidence", "toId": "hyp-comparison", "relation": "supports", "role": "contextual", "rationale": "Technical evidence preference supports showing measured facts and unknowns in the comparison.", "status": "reconstructed-for-demo" },
+      { "id": "edge-prior-pc", "fromId": "prior-workspace", "toId": "hyp-pc-organization", "relation": "supports", "role": "contextual", "rationale": "The cross-domain technical-workspace prior makes PC organization a plausible secondary complement.", "status": "reconstructed-for-demo" },
+      { "id": "edge-fit-uplift", "fromId": "hyp-fit", "toId": "candidate-uplift", "relation": "qualifies", "role": "task-fit", "rationale": "Captured width fits, but tabletop depth was not retained in the archived output.", "status": "derived" },
+      { "id": "edge-fit-vivo", "fromId": "hyp-fit", "toId": "candidate-vivo", "relation": "supports", "role": "task-fit", "rationale": "The captured width and depth ranges contain 180 x 80 cm.", "status": "derived" },
+      { "id": "edge-fit-huanuo", "fromId": "hyp-fit", "toId": "candidate-huanuo", "relation": "qualifies", "role": "task-fit", "rationale": "Captured maximum dimensions contain the top, but minimum dimensions were not retained.", "status": "derived" },
+      { "id": "edge-fit-ergear", "fromId": "hyp-fit", "toId": "candidate-ergear", "relation": "supports", "role": "task-fit", "rationale": "The captured width and depth ranges contain 180 x 80 cm.", "status": "derived" },
+      { "id": "edge-fit-topsky", "fromId": "hyp-fit", "toId": "candidate-topsky", "relation": "supports", "role": "task-fit", "rationale": "The archived output states an exact 180 x 80 cm maximum tabletop match.", "status": "derived" },
+      { "id": "edge-height-uplift", "fromId": "hyp-height", "toId": "candidate-uplift", "relation": "supports", "role": "task-fit", "rationale": "The captured maximum frame height is 47.7 in before the tabletop.", "status": "derived" },
+      { "id": "edge-height-vivo", "fromId": "hyp-height", "toId": "candidate-vivo", "relation": "supports", "role": "task-fit", "rationale": "The captured maximum frame height is 49.3 in before the tabletop.", "status": "derived" },
+      { "id": "edge-height-huanuo", "fromId": "hyp-height", "toId": "candidate-huanuo", "relation": "supports", "role": "task-fit", "rationale": "The captured maximum frame height is 47.2 in before the tabletop.", "status": "derived" },
+      { "id": "edge-height-ergear", "fromId": "hyp-height", "toId": "candidate-ergear", "relation": "supports", "role": "task-fit", "rationale": "The captured maximum frame height is 47 in before the tabletop.", "status": "derived" },
+      { "id": "edge-height-topsky", "fromId": "hyp-height", "toId": "candidate-topsky", "relation": "supports", "role": "task-fit", "rationale": "The captured maximum frame height is 47.3 in before the tabletop.", "status": "derived" },
+      { "id": "edge-pc-topsky", "fromId": "hyp-pc-organization", "toId": "candidate-topsky", "relation": "supports", "role": "complementary", "rationale": "TOPSKY is the only archived candidate whose output names an integrated under-desk PC mount.", "status": "reconstructed-for-demo" }
+    ],
+    "assets": [
+      {
+        "id": "asset-og-results-preview",
+        "kind": "interface-screenshot",
+        "path": "og-tasteprint.png",
+        "origin": "Tasteprint Evidence Explorer local browser capture",
+        "capturedAt": "2026-07-15",
+        "transformation": "Captured at 1200 x 630 from the public archived Results view",
+        "rightsStatus": "not-required-interface-generated",
+        "alt": "Tasteprint Evidence Explorer showing the archived standing-desk results and candidate inspector.",
+        "width": 1200,
+        "height": 630,
+        "checksum": "b46b1e621e2adb4f9a53caa8f87527a322e36d15952cd18de6332872f3a6eb4b"
+      },
+      {
+        "id": "asset-demo-recording",
+        "kind": "demo-video",
+        "path": "media/tasteprint-evidence-demo.mp4",
+        "origin": "Approved local conference-demo export",
+        "capturedAt": "2026-07-14",
+        "transformation": "Copied without re-encoding from the 53-second conference cut",
+        "rightsStatus": "approved-for-public-demo",
+        "alt": "Silent walkthrough from evidence excerpts through Tasteprint priors to the standing-desk recommendation.",
+        "width": 1920,
+        "height": 1080,
+        "checksum": "be5c7987421ae648c1cf139ee86bf95bb1b15da4e64195624c1ceb6a1382429b"
+      },
+      {
+        "id": "asset-demo-poster",
+        "kind": "video-poster",
+        "path": "media/tasteprint-demo-poster.jpg",
+        "origin": "Frame extracted from the approved demo recording",
+        "capturedAt": "2026-07-14",
+        "transformation": "Frame at 00:32 scaled to 960 x 540 and encoded as JPEG",
+        "rightsStatus": "approved-for-public-demo",
+        "alt": "Top-5 standing-desk frames and the qualitative evidence chain shown in the demo recording.",
+        "width": 960,
+        "height": 540,
+        "checksum": "51043c662a8f6807c17ad0cfb9f5bca68bcf784babedaa4808e6b31e21ee87fa"
+      }
+    ],
+    "artifactLedger": [
+      { "id": "ledger-captured", "label": "Captured evidence and prompt", "status": "captured", "count": 11, "note": "Allow-listed platform excerpts and the exact task prompt." },
+      { "id": "ledger-archive", "label": "Archived Tasteprint and recommendation output", "status": "archived-output", "count": 11, "note": "Six profile priors plus the five original ranked candidates." },
+      { "id": "ledger-derived", "label": "Deterministic case structure", "status": "derived", "count": 4, "note": "Parsed task constraints, fit checks, and transparent sandbox values." },
+      { "id": "ledger-reconstructed", "label": "Reconstructed explanation links", "status": "reconstructed-for-demo", "count": 2, "note": "The comparison-format and PC-organization task hypotheses are post-study explanatory artifacts." }
+    ],
+    "sandbox": {
+      "formulaVersion": "fact-reranker-1.0",
+      "defaults": {
+        "widthCm": 180,
+        "depthCm": 80,
+        "minimumHeightCm": 118,
+        "stability": 4,
+        "exactFit": 4,
+        "heightReach": 3,
+        "pcOrganization": 3
+      },
+      "ranges": {
+        "widthCm": { "min": 100, "max": 220, "step": 1 },
+        "depthCm": { "min": 50, "max": 100, "step": 1 },
+        "minimumHeightCm": { "min": 90, "max": 130, "step": 1 },
+        "priority": { "min": 0, "max": 5, "step": 1 }
+      }
+    },
+    "resources": {
+      "repositoryUrl": "https://github.com/zaodushi/Tasteprint.skill",
+      "videoUrl": "media/tasteprint-evidence-demo.mp4",
+      "videoPosterPath": "media/tasteprint-demo-poster.jpg",
+      "videoLabel": "Tasteprint evidence walkthrough",
+      "videoDuration": "00:53",
+      "videoHasAudio": false,
+      "captionsAvailable": true,
+      "captionsPath": "media/tasteprint-evidence-demo.vtt"
+    }
+  }
+}

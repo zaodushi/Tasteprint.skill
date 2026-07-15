@@ -34,3 +34,13 @@ docs/
 
 # Local-only evaluation notes and fixtures.
 tests/
+
+# Public evidence explorer build artifacts.
+demo-site/node_modules/
+demo-site/dist/
+demo-site/playwright-report/
+demo-site/test-results/
+demo-site/coverage/
+demo-site/.lighthouseci/
+!demo-site/tests/
+!demo-site/tests/**

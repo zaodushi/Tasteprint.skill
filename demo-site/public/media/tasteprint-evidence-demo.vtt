@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00.000 --> 00:03.000
+Tasteprint: evidence-grounded recommendation demo.
+
+00:03.000 --> 00:17.000
+Stage 1, Evidence. Approved Amazon, YouTube, X, and questionnaire excerpts are collected into a compact cross-domain evidence set.
+
+00:17.000 --> 00:31.000
+Stage 2, Tasteprint. The system turns those excerpts into cautious profile priors and keeps the supporting evidence visible.
+
+00:31.000 --> 00:53.400
+Stage 3, Recommendation. Five standing-desk frames are replayed for the 180 by 80 centimeter tabletop task, with TOPSKY shown as a traceable complementary PC-organization option rather than proof of causal uplift.
