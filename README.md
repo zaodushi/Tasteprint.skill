@@ -4,6 +4,8 @@ Tasteprint is a local-first Agent Skill that helps AI assistants remember what y
 
 It is built for recommendation tasks where generic "best of" lists are not good enough: gifts, gear, fashion, desk setups, travel kits, skincare, electronics, home upgrades, and any category where taste, constraints, evidence, and prior purchases matter.
 
+**Live demo:** [Explore the Tasteprint Evidence Explorer](https://zaodushi.github.io/Tasteprint.skill/) to replay an agent recommendation workflow and inspect the evidence path from authorized signals to ranked products.
+
 ## Why Tasteprint
 
 Most recommendation prompts start from zero every time. Tasteprint gives the agent a durable but cautious preference layer:
