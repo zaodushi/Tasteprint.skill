@@ -1,13 +1,40 @@
 WEBVTT
 
-00:00.000 --> 00:03.000
-Tasteprint: evidence-grounded recommendation demo.
+00:00.000 --> 00:06.000
+Tasteprint is a local-first Agent Skill for preference-aware product recommendation.
 
-00:03.000 --> 00:17.000
-Stage 1, Evidence. Approved Amazon, YouTube, X, and questionnaire excerpts are collected into a compact cross-domain evidence set.
+00:06.000 --> 00:14.500
+The workflow has four steps: ask, collect authorized browser records, build a layered profile, and generate recommendations.
 
-00:17.000 --> 00:31.000
-Stage 2, Tasteprint. The system turns those excerpts into cautious profile priors and keeps the supporting evidence visible.
+00:14.500 --> 00:22.000
+Consent comes first: the user decides which sources Tasteprint may access, and for how long.
 
-00:31.000 --> 00:53.400
-Stage 3, Recommendation. Five standing-desk frames are replayed for the 180 by 80 centimeter tabletop task, with TOPSKY shown as a traceable complementary PC-organization option rather than proof of causal uplift.
+00:22.000 --> 00:29.500
+Optional questions capture decision policies and trade-offs, without reducing the user to a generic persona.
+
+00:29.500 --> 00:38.000
+Together, these inputs form a three-layer profile: raw records, domain summaries, and durable cross-source preference priors.
+
+00:38.000 --> 00:46.500
+At recommendation time, the request activates profile signals, which become task hypotheses for search, ranking, and clarification.
+
+00:46.500 --> 00:55.000
+Each profile claim retains its scope, confidence, and links back to the evidence that supports it.
+
+00:55.000 --> 01:15.000
+Here, the user asks for a facial sunscreen on Amazon, with a hard budget of thirty dollars. Tasteprint first loads the local profile and relevant domain summaries, but treats them only as priors, never as a ready-made answer.
+
+01:15.000 --> 01:36.500
+Only signals relevant to this request are activated as task hypotheses. The explicit request remains a hard constraint, while inferred preferences can guide search and ranking without becoming hidden filters. The agent can ask for clarification when uncertainty would change the result.
+
+01:36.500 --> 02:04.000
+The agent then connects to the user-controlled browser and turns the active hypotheses into a targeted Amazon search. It scans current listings for price, availability, ratings, review volume, and relevant product claims. Marketplace rank alone does not determine the shortlist; live evidence is checked against the same explicit constraints and softer preference signals.
+
+02:04.000 --> 02:35.500
+The agent opens several candidate pages and uses the browser to inspect live product information, including price, ingredients, finish, reviews, availability, and delivery. Each option is evaluated against the user's current needs and the relevant preference signals activated for this task. The agent moves between product pages rather than relying on snippets alone, and notes any missing information before comparing the candidates.
+
+02:35.500 --> 02:47.500
+After verifying the key details, the agent compiles a concise shortlist with reasons and concerns, rather than returning a single unsupported answer.
+
+02:47.500 --> 03:00.000
+A compact table makes the trade-offs visible. The agent identifies the best fit for the current request, while preserving alternatives for users with different priorities.

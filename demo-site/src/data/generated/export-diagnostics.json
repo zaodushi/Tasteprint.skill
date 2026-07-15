@@ -3,7 +3,7 @@
   "mode": "production",
   "schemaVersion": "1.0.0",
   "caseId": "standing-desk-recommendation-case",
-  "contentHash": "d2db29672487bff6aaba917c352444a0ea39b838494f7c1418f2117fe5db022e",
+  "contentHash": "ef288285c8f532d7b894e898405d86a04a76bf526bb1d92fb30c73bd75189ed9",
   "includedSourceFiles": [
     {
       "id": "source-profile",

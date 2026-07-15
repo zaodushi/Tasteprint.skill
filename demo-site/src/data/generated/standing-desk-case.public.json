@@ -1060,12 +1060,12 @@
       "path": "media/tasteprint-evidence-demo.mp4",
       "origin": "Approved local conference-demo export",
       "capturedAt": "2026-07-14",
-      "transformation": "Copied without re-encoding from the 53-second conference cut",
+      "transformation": "Copied without re-encoding from the 180-second narrated conference rough cut",
       "rightsStatus": "approved-for-public-demo",
-      "alt": "Silent walkthrough from evidence excerpts through Tasteprint priors to the standing-desk recommendation.",
+      "alt": "Narrated three-minute Tasteprint RecSys demo covering consent, profile construction, task hypotheses, live Amazon research, and a sunscreen recommendation.",
       "width": 1920,
       "height": 1080,
-      "checksum": "be5c7987421ae648c1cf139ee86bf95bb1b15da4e64195624c1ceb6a1382429b"
+      "checksum": "ac5042f7747bf62613c99e8a0a91b2e4d8018936920809cdc1fb5ab89a2aa0a1"
     },
     {
       "id": "asset-demo-poster",
@@ -1073,12 +1073,12 @@
       "path": "media/tasteprint-demo-poster.jpg",
       "origin": "Frame extracted from the approved demo recording",
       "capturedAt": "2026-07-14",
-      "transformation": "Frame at 00:32 scaled to 960 x 540 and encoded as JPEG",
+      "transformation": "Frame at 00:03 scaled to 960 x 540 and encoded as JPEG",
       "rightsStatus": "approved-for-public-demo",
-      "alt": "Top-5 standing-desk frames and the qualitative evidence chain shown in the demo recording.",
+      "alt": "Tasteprint title slide from the narrated RecSys 2026 demo recording.",
       "width": 960,
       "height": 540,
-      "checksum": "51043c662a8f6807c17ad0cfb9f5bca68bcf784babedaa4808e6b31e21ee87fa"
+      "checksum": "32dfac20a50629cf6c2993388b1578eb9d9ab08f665700fc09c61e770dbc8055"
     }
   ],
   "artifactLedger": [
@@ -1149,9 +1149,9 @@
     "repositoryUrl": "https://github.com/zaodushi/Tasteprint.skill",
     "videoUrl": "media/tasteprint-evidence-demo.mp4",
     "videoPosterPath": "media/tasteprint-demo-poster.jpg",
-    "videoLabel": "Tasteprint evidence walkthrough",
-    "videoDuration": "00:53",
-    "videoHasAudio": false,
+    "videoLabel": "Tasteprint RecSys 2026 demo",
+    "videoDuration": "03:00",
+    "videoHasAudio": true,
     "captionsAvailable": true,
     "captionsPath": "media/tasteprint-evidence-demo.vtt"
   },
@@ -1160,7 +1160,7 @@
   "participantLabel": "Public case",
   "stage": "recorded",
   "capturedAt": "2026-07-05",
-  "generatedAt": "2026-07-15T05:48:55Z",
+  "generatedAt": "2026-07-15T07:09:03Z",
   "publication": {
     "mode": "production",
     "consentStatus": "approved-public-demo",
@@ -1265,7 +1265,7 @@
   ],
   "integrity": {
     "algorithm": "sha256",
-    "contentHash": "d2db29672487bff6aaba917c352444a0ea39b838494f7c1418f2117fe5db022e",
+    "contentHash": "ef288285c8f532d7b894e898405d86a04a76bf526bb1d92fb30c73bd75189ed9",
     "exporterVersion": "0.1.0"
   }
 }
