@@ -14,7 +14,7 @@ Domain: `bilibili.com`
 
 - Start from the homepage or user space and locate the signed-in user's personal space/account menu.
 - For favorites, click into each folder to view specific content. Do not only record folder names and counts.
-- For tab or folder switching, standard clicking may not always expose a stable link. If needed, use the JavaScript/evaluate fallback from `README.md`.
+- For tab or folder switching, standard clicking may not always expose a stable link. If needed, capture fresh state and use the selected provider's documented interaction fallback from `references/platforms/README.md`.
 - Re-fetch content after each tab/folder click and scroll enough to load virtualized lists.
 
 ## Fallback URLs

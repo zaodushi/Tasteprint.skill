@@ -33,7 +33,7 @@ python <skill-root>/scripts/questionnaire.py
 
 Wait only until the process prints `Questionnaire ready at ...` or the in-progress marker exists with a running `pid`. If the browser page does not open automatically, give the printed URL to the user.
 
-Do not use `agent-browser` to open, navigate, or fill the questionnaire page. Do not kill the questionnaire process, keep polling for completion, or continue to browser collection in the same turn.
+Do not use Codex Browser, Chrome, Computer Use, `agent-browser`, or another UI-control provider to open or drive the questionnaire. Let `questionnaire.py` open the page, or give its printed URL to the user to open manually. Do not navigate, fill, or submit it for the user; consent choices must be made by the user. Do not kill the questionnaire process, keep polling for completion, or continue to browser collection in the same turn.
 
 If launching seems slow or times out, do not re-run immediately. Re-check the questionnaire file, consent file, and in-progress marker first.
 
@@ -132,7 +132,7 @@ When a questionnaire answer and fresh user statement conflict, follow the fresh 
 
 ## Login Precheck
 
-Before collection, read `references/browser-connection.md`, complete the connection preflight, then read `references/browser-guidelines.md` and use `agent-browser --auto-connect ...` with the user's existing regular Chrome session.
+Before collection, read `references/browser-connection.md`, select and preflight a provider, then read `references/browser-guidelines.md` and follow the selected provider's current skill. Keep the same verified identity context for login precheck and collection.
 
 For each authorized platform:
 

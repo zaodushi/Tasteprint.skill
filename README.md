@@ -129,25 +129,23 @@ tasteprint/
 
 - Codex or another Agent Skills-compatible assistant
 - Python 3 for the local questionnaire
-- [`agent-browser`](https://agent-browser.dev/installation) for browser-based platform collection and marketplace research
-- A normal user-controlled Chrome session when browser collection is enabled
+- At least one compatible UI provider for browser-based collection or live marketplace research
 
-Install `agent-browser` globally:
+Tasteprint selects a provider at runtime and follows that provider's installed skill:
 
-```bash
-npm install -g agent-browser
-agent-browser install
-```
+| Provider | Best fit | Session behavior |
+| --- | --- | --- |
+| Host-native Browser Use | Browser UI exposed by another Agent Skills-compatible host | Follow that provider's current documentation and verify whether its actual session is persistent or testing-only |
+| [Codex Browser](https://learn.chatgpt.com/docs/browser) | Browser UI, local web apps, visual verification | The in-app Browser normally uses a profile separate from regular Chrome |
+| [Codex Chrome plugin](https://learn.chatgpt.com/docs/chrome-extension) | Sites that should use the user's existing Chrome profile and tabs | Reuses the selected Chrome profile when installed and connected |
+| [Codex Computer Use](https://learn.chatgpt.com/docs/computer-use) | Native or cross-app GUI flows; browser fallback when Browser is unavailable | Uses the allowed desktop app and refreshes visible/app state after actions |
+| [`agent-browser`](https://agent-browser.dev/installation) | CLI-compatible browser fallback | Uses the session and connection method supported by its currently installed skill/CLI |
 
-Source: [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser).
+An explicit choice such as Browser Use, `@Browser`, `@Chrome`, or Computer Use is never silently replaced. Provider availability depends on the host, installed plugins, OS permissions, and workspace policy. The Codex built-in Browser is a desktop/web app capability, not a Codex CLI or IDE capability.
 
-For browser-based collection, open your regular Chrome profile and enable the built-in remote debugging setting:
+Chrome for Testing, bundled test Chromium, fresh or temporary profiles, headless-only sessions, and isolated automation sessions are allowed only for public research or smoke tests. They must never be used for signed-in collection of orders, carts, wish lists, follows, likes, subscriptions, or history, and a successful public test does not establish private-collection compatibility. Private collection requires a verified user-owned persistent identity context.
 
-1. Visit `chrome://inspect/#remote-debugging`.
-2. Enable **Allow remote debugging for this browser instance**.
-3. Confirm Chrome shows `Server running at: 127.0.0.1:9222`.
-
-Tasteprint uses `agent-browser --auto-connect` to attach to that existing Chrome session. Do not launch a separate automation browser or a fresh Chrome profile for normal use.
+For the optional `agent-browser` fallback, follow its current [installation guide](https://agent-browser.dev/installation). Before the first browser command, load the core instructions required by the installed `agent-browser` skill; its connection flags and browser-session setup are version-specific. Codex Browser, Chrome, and Computer Use always follow their own current provider skills instead.
 
 ## What Tasteprint Is Not
 

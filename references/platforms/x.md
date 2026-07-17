@@ -30,7 +30,7 @@ Empty timeline rule: the selected tab is active, the main profile timeline regio
 
 ## Likes
 
-Click the `Likes` tab on the profile page. If normal click fails, retry with a fresh snapshot and then a text-match click for the visible tab text `Likes`.
+Click the `Likes` tab on the profile page. If the normal click fails, capture fresh state and retry once with the selected provider's documented visible-interaction fallback for the exact tab text `Likes`.
 
 Collect visible liked posts from the main timeline only. Ignore right-rail `Trending`, `Who to follow`, ads, and profile header metadata. Scroll to load more and de-duplicate by post URL/author/text.
 

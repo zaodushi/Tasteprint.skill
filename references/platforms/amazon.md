@@ -88,7 +88,7 @@ Do not hand-edit Amazon query parameters such as `k`, `s`, `rh`, `page`, `qid`, 
 
 ### Result Page Extraction
 
-Prefer extracting product cards from `div[data-component-type="s-search-result"]` when using DOM evaluation. For each candidate, capture:
+When the selected provider supports scoped DOM inspection, `div[data-component-type="s-search-result"]` is a useful product-card boundary. With accessibility/vision-only state, identify the visible results region and cards instead. For each candidate, capture:
 
 - ASIN from `data-asin`
 - title

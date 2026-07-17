@@ -13,7 +13,7 @@ description: |
 3. **User statements win.** When behavioral data conflicts with the user's own statement, follow the user and note the tension internally.
 4. **Profile priors are hypotheses.** Profile-derived signals must enter a recommendation task through `<skill-root>/.tasteprint/task-hypotheses/{task_id}.json` before affecting filtering, ranking, or explanation.
 5. **Complete authorized collection.** Attempt every authorized platform and every applicable data type. Record technical failures with status envelopes; do not silently treat failures as empty data.
-6. **Browser work uses the user's Chrome.** All browser operations use `agent-browser --auto-connect` attached to the user's existing regular Chrome. Do not create a fresh profile, use Chrome for Testing, use direct CDP, or ask the user to launch Chrome with `--remote-debugging-port` as the normal path.
+6. **UI control is runtime-selected, but collection identity is strict.** Treat host-native browser automation (for example Browser Use, Codex Browser, or Chrome), desktop UI automation (for example Computer Use), and `agent-browser` as optional providers whose availability, session identity, and APIs vary by environment. Honor an explicit user choice; otherwise choose the provider through `references/browser-connection.md`. Read the selected provider's current skill before use and never guess or copy its internal bootstrap/API. For signed-in/private collection, require a verified user-owned persistent identity context. Chrome for Testing, bundled test Chromium, fresh or ephemeral profiles, and isolated automation sessions are public-research/smoke-test only; their success never establishes private-collection compatibility.
 7. **Navigate like a human.** Prefer visible clicks and in-page controls. URLs are fallback paths only when platform guidance allows them.
 
 ---
@@ -27,7 +27,7 @@ This `SKILL.md` is a router. Before performing any specialized action, read the 
 | User states reusable preference, ownership, purchase, avoidance, evidence preference, or correction | `references/conversation-signals.md` |
 | Product recommendation, product search, or negative recommendation feedback | `references/task-hypotheses.md`, then `references/recommender.md` |
 | Missing questionnaire/consent or login precheck before collection | `references/questionnaire-and-consent.md`; for browser login precheck also read `references/browser-connection.md` |
-| Any browser operation | `references/browser-connection.md` first; after preflight succeeds, `references/browser-guidelines.md` and the `agent-browser` skill |
+| Any browser operation, or desktop UI automation acting on a browser | `references/browser-connection.md` first; after provider selection succeeds, `references/browser-guidelines.md` and the selected provider's current skill |
 | Raw-data file read/write, collection status, or schemas | `references/data-schemas.md` |
 | Platform collection | `references/platforms/README.md`, then only the authorized platform files |
 | Full profile analysis and profile synthesis | `references/profile-analysis.md`, `references/domain-profile-template.md`, `references/profile-template.md` |
@@ -71,7 +71,7 @@ Before launching the questionnaire, reading consent, or checking platform login 
 
 Use existing `cold-start-questionnaire.json` and `platform-consent.json` when present and non-empty. If consent is missing, use the questionnaire workflow rather than verbally asking the user to list platforms.
 
-After consent is available, show authorized platforms and data range for confirmation, complete browser connection preflight per `references/browser-connection.md`, then complete login precheck with `agent-browser --auto-connect` per `references/questionnaire-and-consent.md` and `references/browser-guidelines.md`.
+After consent is available, show authorized platforms and data range for confirmation, select and preflight a UI provider per `references/browser-connection.md`, then complete login precheck with that provider per `references/questionnaire-and-consent.md` and `references/browser-guidelines.md`.
 
 ---
 
@@ -89,7 +89,7 @@ Complete all applicable data types for one platform before moving to the next. B
 
 After each data-type attempt, immediately write `<skill-root>/.tasteprint/raw-data/{platform}/{type}.json` using the envelope in `references/data-schemas.md`. Use exact statuses only: `collected`, `empty`, `partial`, `login_required`, `challenged`, `inaccessible`, or `unsupported`.
 
-Never save whole-page text as records. Extract only from the active visible main content container. Use screenshots or DOM geometry when snapshots include hidden/stale content. Debug screenshots belong under `<skill-root>/.tasteprint/debug/` or a temporary directory and are not profile data.
+Never save whole-page text as records. Extract only from the active visible main content container. When an accessibility or DOM representation includes hidden/stale content, use the selected provider's supported visual or geometry checks; if it cannot isolate the active content safely, record `partial` instead of broadening extraction. Debug screenshots belong under `<skill-root>/.tasteprint/debug/` or a temporary directory and are not profile data.
 
 **Per-platform completion check** — after each platform:
 ```

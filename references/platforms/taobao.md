@@ -14,11 +14,11 @@ Domains: `taobao.com`, `tmall.com`
 
 ## Login and Entry
 
-Start at `https://www.taobao.com` in the user's regular Chrome session. A signed-in page commonly exposes the username plus links such as `已买到的宝贝`, `我的淘宝`, `购物车`, `收藏夹`, `已买到`, `买过的店`, and `足迹`.
+Start at `https://www.taobao.com` in the selected provider's verified browser identity context. A signed-in page commonly exposes the username plus links such as `已买到的宝贝`, `我的淘宝`, `购物车`, `收藏夹`, `已买到`, `买过的店`, and `足迹`.
 
 Taobao clicks can return `✓ Done` without changing the page. After every click, verify with URL plus visible page text. Do not rely on the page title alone; some Taobao pages keep a stale title after SPA navigation.
 
-If `agent-browser` reports a local sandbox/socket permission error for `~/.agent-browser`, retry the same browser command through the available escalated/approved execution path. Do not interpret that local error as a Taobao access failure.
+If the selected provider reports a local connection or permission error, follow that provider's troubleshooting instructions before interpreting it as a Taobao access failure. For the `agent-browser` fallback, a sandbox/socket error under `~/.agent-browser` is a local permission problem, not platform evidence.
 
 ## Orders / Purchases
 
@@ -41,7 +41,7 @@ The newer order page usually exposes:
 
 Extract only order cards. The page can also contain logistics status blocks, pickup contacts, addresses, phone numbers, pickup codes, after-sale/help links, order recommendations, "recently viewed" products, and footer links. Do not include any of those in `purchases.json`.
 
-Pagination controls may accept a click without changing pages. After each pagination attempt, verify at least two of: active page number changed, URL/page parameter changed, first visible order card changed, or visible order dates changed. If a normal click fails, retry once with a fresh ref or the page's own pagination link/button through the current `agent-browser` JavaScript/evaluate workflow. If the page still does not change, keep the records already extracted and write `purchases.json` with `status: "partial"` and the pagination failure in `collection_notes`. Stop when visible records fall outside the configured date range.
+Pagination controls may accept a click without changing pages. After each pagination attempt, verify at least two of: active page number changed, URL/page parameter changed, first visible order card changed, or visible order dates changed. If a normal click fails, capture fresh state and retry once with the page's own visible pagination control through the selected provider's documented fallback. If the page still does not change, keep the records already extracted and write `purchases.json` with `status: "partial"` and the pagination failure in `collection_notes`. Stop when visible records fall outside the configured date range.
 
 ## Cart
 
@@ -67,7 +67,7 @@ Collection rules:
 2. Capture visible item cards only, not search suggestions or nav.
 3. Scroll in bounded passes: capture visible cards, scroll, wait briefly, capture newly visible cards, then write progress.
 4. Stop when repeated scrolls add no new cards, an end state is visible, a challenge appears, or the 100-record cap is reached.
-5. If scrolling or JavaScript extraction runs long, write `favorites.json` with `status: "partial"` and the records captured so far.
+5. If scrolling or the selected provider's extraction step runs long, write `favorites.json` with `status: "partial"` and the records captured so far.
 
 Favorite dates are often not visible. Leave `date` null rather than inventing one.
 
@@ -136,7 +136,7 @@ Use this section for recommendation-time marketplace research as well as collect
 
 ### Search Entry
 
-1. Start from the current Taobao/Tmall page or `https://www.taobao.com` in the user's regular Chrome session.
+1. Start from the current Taobao/Tmall page or `https://www.taobao.com` in the selected provider's verified browser identity context.
 2. Use the visible search box. Click the input, type the query, and submit with the page's `搜索` button or Enter.
 3. Verify the result by at least two signals: URL/title contains the query, the search input still shows the intended query, and the visible result cards match the query.
 
@@ -155,7 +155,7 @@ Taobao result cards often expose the whole card as one large link. Parse the vis
 
 Ignore chat/customer-service links (`旺旺在线`), shop navigation links, `搜同款`, `收藏`, `不感兴趣`, filter chips, footer links, and recommendation sections unless the current task explicitly needs them.
 
-Refs change after sorting, filtering, lazy loading, or tab switches. Re-snapshot before every click and extract only the currently visible main result list. Do not reuse item refs from an earlier snapshot.
+Interaction targets change after sorting, filtering, lazy loading, or tab/window switches. Capture fresh state before every click and extract only the currently visible main result list. Do not reuse locators, node ids, accessibility indices, refs, or coordinates from earlier state.
 
 ### Sorting and Filtering
 
@@ -163,11 +163,11 @@ Use visible controls such as `综合`, `销量`, `价格`, `区间`, `发货地`
 
 After sorting by sales or applying broad filters, re-check relevance. Taobao may broaden the result set to adjacent categories, so high sales alone is not enough evidence that the item fits the query.
 
-If clicking a control fails, retry once with a fresh snapshot or the JavaScript/evaluate workflow from `agent-browser`. If it still fails, keep the current results or use another platform. Do not fall back to URL parameter editing.
+If clicking a control fails, capture fresh state and retry once with the selected provider's documented interaction fallback. If it still fails, keep the current results or use another platform. Do not fall back to URL parameter editing.
 
 ### Product Detail Research
 
-Open a product by clicking the visible product title/card, not chat, shop, cart, buy, or favorite controls. Taobao often opens the detail page in a new tab; after clicking, run a tab/list or snapshot check and verify the active page by URL/title and visible product title.
+Open a product by clicking the visible product title/card, not chat, shop, cart, buy, or favorite controls. Taobao often opens the detail page in a new tab/window; after clicking, inspect the provider's current tabs/windows or fresh page state and verify the active page by URL/title and visible product title.
 
 Do not strip, rewrite, or manually construct item URLs from `id=` unless no visible click path works. Detail URLs include tracking/session parameters; editing them can increase risk-control friction.
 
@@ -180,7 +180,7 @@ On the detail page, collect from bounded sections:
 - `参数信息` for brand/model/version/material/compatibility
 - `图文详情` for specifications, usage constraints, wiring notes, compatibility, FAQ, or warnings
 
-Some useful detail sections load only after scrolling. Scroll in bounded passes, re-snapshot after each pass, and stop once `参数信息`, `图文详情`, review summary, and key specs have been inspected or the page stops adding relevant content. Do not dump the whole page text as product evidence.
+Some useful detail sections load only after scrolling. Scroll in bounded passes, capture fresh state after each pass, and stop once `参数信息`, `图文详情`, review summary, and key specs have been inspected or the page stops adding relevant content. Do not dump the whole page text as product evidence.
 
 Do not click `加入购物车`, `立即购买`, `收藏`, `客服`, `进店`, quantity controls, address controls, coupons, or promotion buttons unless the user explicitly asks. SKU options may change price/stock; click them only when the recommendation depends on comparing variants, and never change quantity or cart state.
 
